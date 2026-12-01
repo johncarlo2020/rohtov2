@@ -18,7 +18,9 @@
     <title>{{ config('app.name', 'Loading ...') }}</title>
 
     <!-- Preload critical background image -->
-    <link rel="preload" as="image" href="{{ asset('images/rwg/01 RW Genting Winter_background_2x.webp') }}" fetchpriority="high" />
+    @unless(request()->routeIs('dashboard'))
+        <link rel="preload" as="image" href="{{ asset('images/rwg/01 RW Genting Winter_background_2x.webp') }}" fetchpriority="high" />
+    @endunless
 
     <!-- Common CDN packages (CSS, etc.) -->
     <x-appCdnPackages />

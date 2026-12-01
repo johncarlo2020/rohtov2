@@ -13,6 +13,9 @@
                 <div class="text-center mb-3">
                     <img src="{{ asset('images/rwg/RWG_Gift_Box.webp') }}"
                          alt="Exclusive Gift"
+                         width="235" height="295"
+                         fetchpriority="high"
+                         decoding="async"
                          class="mx-auto d-block"
                          style="height: 92px; width: auto; object-fit: contain;" />
                 </div>

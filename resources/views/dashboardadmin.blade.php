@@ -109,7 +109,7 @@
                     <div class="card-body d-flex align-items-center rounded p-3">
                         <div class="d-flex align-items-center w-100">
                             <div class="icon-stations flex-shrink-0">
-                                <img src="{{ $stationImg }}" alt="{{ $station['name'] }}" class="rounded">
+                                <img src="{{ $stationImg }}" alt="{{ $station['name'] }}" class="rounded" loading="lazy" decoding="async">
                             </div>
                             <div class="d-flex flex-column min-w-0">
                                 <h6 class="mb-1 text-sm">{!! strtoupper($station['name']) !!}</h6>

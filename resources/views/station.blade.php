@@ -1,6 +1,6 @@
 <x-app-layout>
 @push('styles')
-    <link rel="preload" as="image" href="{{ asset('images/rwg/RWG_Station ' . $station->id . '_2x.webp') }}" fetchpriority="high" />
+    <link rel="preload" as="image" href="{{ asset('images/rwg/' . ((int) $station->id === 7 ? 'RWG_Gift_Box.webp' : 'RWG_Station ' . $station->id . '_2x.webp')) }}" fetchpriority="high" />
 @endpush
 <style>
     .station-page {

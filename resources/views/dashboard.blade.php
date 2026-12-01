@@ -367,11 +367,11 @@
             @if($allCompleted)
                 @if($isRedeemed)
                     <a href="{{ route('congrats') }}" class="rwg-checkpoint-node" style="top: 30.0%; left: 53.0%; width: 27.0%; z-index: 28;" title="Reward Claimed">
-                        <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 7_2x.webp') }}" class="rwg-checkpoint-img" alt="Gift Redemption">
+                        <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 7_2x.webp') }}" class="rwg-checkpoint-img" alt="Gift Redemption" decoding="async">
                     </a>
                 @else
                     <a href="#" data-bs-toggle="modal" data-bs-target="#redeemModal" class="rwg-checkpoint-node" style="top: 30.0%; left: 53.0%; width: 27.0%; z-index: 28;" title="Claim Gift">
-                        <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 7_2x.webp') }}" class="rwg-checkpoint-img" alt="Gift Redemption">
+                        <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 7_2x.webp') }}" class="rwg-checkpoint-img" alt="Gift Redemption" decoding="async">
                     </a>
                 @endif
             @else
@@ -380,7 +380,7 @@
                      data-bs-toggle="modal"
                      data-bs-target="#giftLockedModal"
                      title="Gift Redemption (Locked)">
-                    <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 7_2x.webp') }}" class="rwg-checkpoint-img" alt="Gift Redemption">
+                    <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 7_2x.webp') }}" class="rwg-checkpoint-img" alt="Gift Redemption" decoding="async">
                 </div>
             @endif
 
@@ -388,42 +388,42 @@
             <!-- STATION 6: SKYAVENUE                           -->
             <!-- ============================================== -->
             <a href="{{ route('station', 6) }}" class="rwg-checkpoint-node" style="top: 34.5%; left: 22.0%; width: 31.0%;" title="SkyAvenue (Near Level 1, Swensen's)">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 6' . ($s6Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="SkyAvenue">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 6' . ($s6Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="SkyAvenue" decoding="async">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 5: PAVILION HALL                       -->
             <!-- ============================================== -->
             <a href="{{ route('station', 5) }}" class="rwg-checkpoint-node" style="top: 36.5%; left: 57.0%; width: 32.0%;" title="Pavilion Hall">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 5' . ($s5Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Pavilion Hall">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 5' . ($s5Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Pavilion Hall" decoding="async">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 4: KIMHUA ATRIUM                       -->
             <!-- ============================================== -->
             <a href="{{ route('station', 4) }}" class="rwg-checkpoint-node" style="top: 46.5%; left: 11.5%; width: 32.0%;" title="Kimhua Atrium">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 4' . ($s4Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Kimhua Atrium">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 4' . ($s4Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Kimhua Atrium" decoding="async">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 3: GENTING SKYWORLDS THEME PARK        -->
             <!-- ============================================== -->
             <a href="{{ route('station', 3) }}" class="rwg-checkpoint-node" style="top: 49.5%; left: 56.5%; width: 32.0%;" title="Genting SkyWorlds Studio Plaza">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 3' . ($s3Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Genting SkyWorlds">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 3' . ($s3Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Genting SkyWorlds" decoding="async">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 2: ARENA OF STARS                      -->
             <!-- ============================================== -->
             <a href="{{ route('station', 2) }}" class="rwg-checkpoint-node" style="top: 58.5%; left: 6.0%; width: 32.0%;" title="Arena of Stars">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 2' . ($s2Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Arena of Stars">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 2' . ($s2Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Arena of Stars" decoding="async">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 1: MADISON SQUARE                      -->
             <!-- ============================================== -->
             <a href="{{ route('station', 1) }}" class="rwg-checkpoint-node" style="top: 63.5%; left: 54.5%; width: 32.0%;" title="Madison Square">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 1' . ($s1Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Madison Square">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 1' . ($s1Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Madison Square" decoding="async">
             </a>
 
             <!-- ============================================== -->

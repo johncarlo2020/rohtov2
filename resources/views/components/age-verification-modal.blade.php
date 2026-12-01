@@ -19,8 +19,7 @@
 @show-age-modal.window="showModal = true"
 x-show="showModal"
 x-cloak
-class="rwg-age-modal-backdrop"
-style="position: fixed; inset: 0; background: rgba(10, 5, 20, 0.75); backdrop-filter: blur(6px); z-index: 10500; display: flex; align-items: center; justify-content: center; padding: 1.25rem;">
+class="rwg-age-modal-backdrop">
     
     <div class="rwg-age-modal-card animate-entry"
          @click.outside="if (underGuidance) showModal = false"

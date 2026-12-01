@@ -274,24 +274,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     
     function sendMessage(message) {
-        // Get selected gift ID for station 3
-        let selectedGiftId = null;
-        if (stationId == 7) {
-            const giftSelect = document.getElementById('giftSelect');
-            if (giftSelect && giftSelect.value) {
-                selectedGiftId = giftSelect.value;
-                // Show confirmation modal instead of directly processing
-                if (window.showGiftConfirmation) {
-                    window.showGiftConfirmation(message, selectedGiftId);
-                }
-                return; // Stop here, let modal handle the rest
-            } else {
-                alert('Please select a gift before scanning');
-                return;
-            }
-        }
-
-        // For other stations (not station 3), proceed normally
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
         $.ajax({
@@ -306,20 +288,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 developer: developerId,
             },
             success: function (response) {
-                if (typeof confetti === 'function') {
-                    try {
-                        confetti({
-                            particleCount: 80,
-                            spread: 70,
-                            origin: { y: 0.6 }
-                        });
-                    } catch (e) {}
+                if (response && response.type === 'gift') {
+                    window.location.href = response.redirect_url || congratsUrl;
+                    return;
                 }
 
                 $('#modalIconSuccess').removeClass('d-none').addClass('d-flex');
                 $('#modalIconError').addClass('d-none').removeClass('d-flex');
-                $('#modalTitle').html('🎉 Station Unlocked! ❄️');
-                $('#modalBody').html("Great job! You've successfully checked in and logged this location on your map. Keep exploring—more frozen treasures await! 🎁");
+                $('#modalTitle').html('Station Unlocked!');
+                $('#modalBody').html("Great job! You've successfully checked in and logged this location on your map. Keep exploring—more frozen treasures await!");
                 $('#routeBtn').text('VIEW MY MAP')
                     .attr('href', response.redirect_url || dashboardUrl)
                     .removeAttr('onclick');

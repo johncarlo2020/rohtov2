@@ -12,6 +12,98 @@
         <div class="w-100"
              x-data="{
                  dob: '{{ old('dob', '') }}',
+                 maxDob: '{{ date('Y-m-d', strtotime('-1 day')) }}',
+                 maxYear: {{ (int) date('Y', strtotime('-1 day')) }},
+                 maxMonth: {{ (int) date('n', strtotime('-1 day')) - 1 }},
+                 showDobModal: false,
+                 dobError: false,
+                 tempDob: '{{ old('dob', '') }}',
+                 calMonth: {{ (int) date('n', strtotime('-1 day')) - 1 }},
+                 calYear: {{ (int) date('Y', strtotime('-1 day')) }},
+                 formattedDob() {
+                     if (!this.dob) return '';
+                     const parts = this.dob.split('-');
+                     return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : this.dob;
+                 },
+                 openDatePicker() {
+                     this.tempDob = this.dob;
+                     if (this.dob && /^\d{4}-\d{2}-\d{2}$/.test(this.dob)) {
+                         const [y, m] = this.dob.split('-').map(Number);
+                         this.calYear = Math.min(Math.max(y, 1920), this.maxYear);
+                         this.calMonth = m - 1;
+                     } else {
+                         this.calYear = this.maxYear;
+                         this.calMonth = this.maxMonth;
+                     }
+                     this.showDobModal = true;
+                 },
+                 prevMonth() {
+                     if (this.calMonth === 0) {
+                         if (this.calYear > 1920) {
+                             this.calYear--;
+                             this.calMonth = 11;
+                         }
+                     } else {
+                         this.calMonth--;
+                     }
+                 },
+                 nextMonth() {
+                     if (this.calYear === this.maxYear && this.calMonth >= this.maxMonth) return;
+                     if (this.calMonth === 11) {
+                         if (this.calYear < this.maxYear) {
+                             this.calYear++;
+                             this.calMonth = 0;
+                         }
+                     } else {
+                         this.calMonth++;
+                     }
+                 },
+                 prevYear() {
+                     if (this.calYear > 1920) this.calYear--;
+                 },
+                 nextYear() {
+                     if (this.calYear < this.maxYear) {
+                         this.calYear++;
+                         if (this.calYear === this.maxYear && this.calMonth > this.maxMonth) {
+                             this.calMonth = this.maxMonth;
+                         }
+                     }
+                 },
+                 calendarDays() {
+                     const firstDay = new Date(this.calYear, this.calMonth, 1).getDay();
+                     const cells = [];
+                     for (let i = 0; i < 42; i++) {
+                         const d = new Date(this.calYear, this.calMonth, 1 - firstDay + i);
+                         const y = d.getFullYear();
+                         const m = d.getMonth();
+                         const day = d.getDate();
+                         const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                         cells.push({
+                             iso,
+                             day,
+                             year: y,
+                             month: m,
+                             inMonth: y === this.calYear && m === this.calMonth,
+                             disabled: iso > this.maxDob || y < 1920,
+                         });
+                     }
+                     return cells;
+                 },
+                 selectCell(cell) {
+                     if (cell.disabled) return;
+                     this.tempDob = cell.iso;
+                     if (!cell.inMonth) {
+                         this.calYear = cell.year;
+                         this.calMonth = cell.month;
+                     }
+                 },
+                 confirmDatePicker() {
+                     if (!this.tempDob) return;
+                     this.dob = this.tempDob;
+                     this.dobError = false;
+                     this.showDobModal = false;
+                     this.checkAge();
+                 },
                  isGrcMember: {{ old('grc_id') ? 'true' : 'false' }},
                  agreedPrivacy: {{ old('privacy_policy') ? 'true' : 'false' }},
                  agreedBiometric: {{ old('biometric_consent') ? 'true' : 'false' }},
@@ -47,7 +139,101 @@
                  }
              }">
 
-            <form id="registerForm" method="POST" action="{{ route('register') }}" class="w-100">
+            <style>
+                .rwg-cal-nav-btn {
+                    width: 32px;
+                    height: 32px;
+                    border: none;
+                    background: transparent;
+                    color: #374151;
+                    border-radius: 50%;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    font-size: 0.85rem;
+                    transition: background-color 0.15s ease;
+                }
+                .rwg-cal-nav-btn:hover:not(:disabled) {
+                    background-color: #f3f4f6;
+                }
+                .rwg-cal-nav-btn:disabled {
+                    opacity: 0.3;
+                    cursor: not-allowed;
+                }
+                .rwg-cal-select {
+                    border: none !important;
+                    background: transparent !important;
+                    color: #1f2937 !important;
+                    font-family: 'Brown', 'Mulish', sans-serif !important;
+                    font-weight: 600 !important;
+                    font-size: 0.92rem !important;
+                    padding: 0.25rem 0.2rem !important;
+                    cursor: pointer;
+                    box-shadow: none !important;
+                    outline: none;
+                }
+                .rwg-cal-grid {
+                    display: grid;
+                    grid-template-columns: repeat(7, 1fr);
+                    row-gap: 4px;
+                    text-align: center;
+                }
+                .rwg-cal-day {
+                    width: 38px;
+                    height: 38px;
+                    margin: 0 auto;
+                    border: none;
+                    border-radius: 50%;
+                    background: transparent;
+                    font-size: 0.9rem;
+                    font-weight: 500;
+                    color: #1f2937;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    transition: background-color 0.15s ease, color 0.15s ease;
+                }
+                .rwg-cal-day.is-outside {
+                    color: #9ca3af;
+                }
+                .rwg-cal-day:hover:not(:disabled):not(.is-selected) {
+                    background-color: #f3f4f6;
+                }
+                .rwg-cal-day.is-selected {
+                    background-color: #d81e38;
+                    color: #ffffff;
+                    font-weight: 700;
+                }
+                .rwg-cal-day:disabled {
+                    opacity: 0.3;
+                    cursor: not-allowed;
+                }
+                .rwg-cal-action {
+                    background: transparent;
+                    border: none;
+                    color: #4a3f8c;
+                    font-weight: 600;
+                    font-size: 0.92rem;
+                    padding: 0.45rem 0.85rem;
+                    border-radius: 20px;
+                    cursor: pointer;
+                }
+                .rwg-cal-action:hover:not(:disabled) {
+                    background-color: rgba(74, 63, 140, 0.08);
+                }
+                .rwg-cal-action:disabled {
+                    opacity: 0.4;
+                    cursor: not-allowed;
+                }
+            </style>
+
+            <form id="registerForm"
+                  method="POST"
+                  action="{{ route('register') }}"
+                  class="w-100"
+                  @submit="if (!dob) { $event.preventDefault(); dobError = true; openDatePicker(); }">
                 @csrf
 
                 <!-- Hidden input for guardian consent -->
@@ -88,30 +274,109 @@
 
                 <!-- Date of Birth -->
                 <div class="mb-3">
-                    <label for="dob" class="rwg-label">Date of Birth</label>
-                    <input id="dob"
-                           name="dob"
-                           type="date"
-                           class="rwg-input @error('dob') is-invalid @enderror"
-                           value="{{ old('dob') }}"
-                           x-model="dob"
-                           @change="checkAge()"
-                           max="{{ date('Y-m-d') }}"
-                           required />
+                    <label for="dob_display" class="rwg-label">Date of Birth</label>
+                    <input type="hidden" id="dob" name="dob" :value="dob" />
+                    <div class="position-relative">
+                        <input id="dob_display"
+                               type="text"
+                               readonly
+                               role="button"
+                               aria-haspopup="dialog"
+                               :aria-expanded="showDobModal"
+                               class="rwg-input pe-5 cursor-pointer @error('dob') is-invalid @enderror"
+                               :class="{ 'is-invalid': dobError }"
+                               placeholder="dd/mm/yyyy"
+                               :value="formattedDob()"
+                               @click="showDobModal ? (showDobModal = false) : openDatePicker()"
+                               @keydown.enter.prevent="openDatePicker()"
+                               @keydown.space.prevent="openDatePicker()" />
+                        <i class="fa-regular fa-calendar position-absolute top-50 end-0 translate-middle-y me-3 text-dark fs-5"
+                           style="pointer-events: none; opacity: 0.7;"></i>
+
+                        <!-- Date of Birth Calendar Popup -->
+                        <div x-show="showDobModal"
+                             x-cloak
+                             x-transition.origin.top
+                             @click.outside="showDobModal = false"
+                             @keydown.escape.window="if (showDobModal) showDobModal = false"
+                             role="dialog"
+                             aria-label="Select Date of Birth"
+                             style="position: absolute; top: calc(100% + 8px); left: 0; right: 0; margin-inline: auto; z-index: 1050; background: #ffffff; border-radius: 24px; padding: 1.15rem 1rem 0.9rem; max-width: 340px; width: 100%; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);">
+                            <!-- Month & Year Controls -->
+                            <div class="d-flex align-items-center justify-content-between mb-3 px-1">
+                                <div class="d-flex align-items-center">
+                                    <button type="button" class="rwg-cal-nav-btn" aria-label="Previous month" @click="prevMonth()">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+                                    <select class="rwg-cal-select" aria-label="Month" x-model.number="calMonth">
+                                        @foreach(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as $idx => $mName)
+                                            <option value="{{ $idx }}" :disabled="calYear === maxYear && {{ $idx }} > maxMonth">{{ $mName }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="button"
+                                            class="rwg-cal-nav-btn"
+                                            aria-label="Next month"
+                                            :disabled="calYear === maxYear && calMonth >= maxMonth"
+                                            @click="nextMonth()">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+
+                                <div class="d-flex align-items-center">
+                                    <button type="button"
+                                            class="rwg-cal-nav-btn"
+                                            aria-label="Previous year"
+                                            :disabled="calYear <= 1920"
+                                            @click="prevYear()">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+                                    <select class="rwg-cal-select" aria-label="Year" x-model.number="calYear"
+                                            @change="if (calYear === maxYear && calMonth > maxMonth) calMonth = maxMonth">
+                                        @for($yr = (int) date('Y', strtotime('-1 day')); $yr >= 1920; $yr--)
+                                            <option value="{{ $yr }}">{{ $yr }}</option>
+                                        @endfor
+                                    </select>
+                                    <button type="button"
+                                            class="rwg-cal-nav-btn"
+                                            aria-label="Next year"
+                                            :disabled="calYear >= maxYear"
+                                            @click="nextYear()">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Weekday Headers -->
+                            <div class="rwg-cal-grid mb-2" style="font-size: 0.85rem; font-weight: 500; color: #374151;">
+                                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                            </div>
+
+                            <!-- Calendar Days -->
+                            <div class="rwg-cal-grid">
+                                <template x-for="cell in calendarDays()" :key="cell.iso">
+                                    <button type="button"
+                                            class="rwg-cal-day"
+                                            :class="{ 'is-outside': !cell.inMonth, 'is-selected': tempDob === cell.iso }"
+                                            :disabled="cell.disabled"
+                                            @click="selectCell(cell)"
+                                            x-text="cell.day">
+                                    </button>
+                                </template>
+                            </div>
+
+                            <!-- Footer Actions -->
+                            <div class="d-flex justify-content-end gap-2 mt-3">
+                                <button type="button" class="rwg-cal-action" @click="showDobModal = false">Cancel</button>
+                                <button type="button" class="rwg-cal-action" :disabled="!tempDob" @click="confirmDatePicker()">OK</button>
+                            </div>
+                        </div>
+                    </div>
+                    <span x-show="dobError" x-cloak class="text-danger small d-block mt-1">
+                        <strong>Please select your date of birth.</strong>
+                    </span>
                     @error('dob')
                         <span class="text-danger small d-block mt-1"><strong>{{ $message }}</strong></span>
                     @enderror
-
-                    <!-- Under 18 Verification Status Indicator -->
-                    <template x-if="isUnder18()">
-                        <div class="mt-2 p-2 rounded d-flex align-items-center justify-content-between"
-                             style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);">
-                            <span class="small text-white" x-text="guardianConsent ? '✓ Guardian Guidance Confirmed' : '⚠️ Guardian guidance required for under 18'"></span>
-                            <button type="button" class="btn btn-sm btn-outline-light py-0 px-2 small" @click="showAgeModal = true">
-                                <span x-text="guardianConsent ? 'Review' : 'Verify'"></span>
-                            </button>
-                        </div>
-                    </template>
                 </div>
 
                 <!-- GRC Member Checkbox & Conditional Input -->
@@ -127,8 +392,18 @@
                         <input id="grc_id"
                                name="grc_id"
                                type="text"
+                               inputmode="numeric"
+                               pattern="\d{8,10}"
+                               minlength="8"
+                               maxlength="10"
+                               autocorrect="off"
+                               autocapitalize="none"
+                               spellcheck="false"
+                               :disabled="!isGrcMember"
+                               @invalid="$el.setCustomValidity('GRC Member ID must be 8 to 10 digits only.')"
+                               @input="$el.value = $el.value.replace(/\D+/g, '').slice(0, 10); $el.setCustomValidity('')"
                                class="rwg-input @error('grc_id') is-invalid @enderror"
-                               placeholder="Your GRC Member ID"
+                               placeholder="Your GRC Member ID (8-10 digits)"
                                value="{{ old('grc_id') }}" />
                         @error('grc_id')
                             <span class="text-danger small d-block mt-1"><strong>{{ $message }}</strong></span>
@@ -196,8 +471,7 @@
             <!-- Age Verification Modal for Under 18 -->
             <div x-show="showAgeModal"
                  x-cloak
-                 class="rwg-age-modal-backdrop"
-                 style="position: fixed; inset: 0; background: rgba(10, 5, 20, 0.75); backdrop-filter: blur(6px); z-index: 10500; display: flex; align-items: center; justify-content: center; padding: 1.25rem;">
+                 class="rwg-age-modal-backdrop">
                 
                 <div class="rwg-age-modal-card animate-entry"
                      @click.outside="if (underGuidanceInModal) showAgeModal = false"

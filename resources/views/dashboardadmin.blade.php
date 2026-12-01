@@ -96,88 +96,26 @@
         </div>
     </div>
 
-
-
-
-    @if(isset($voucherSessions) && count($voucherSessions))
-    {{-- CHAGEE Voucher Sessions --}}
-    <div class="row mt-4">
-        <p>CHAGEE Voucher</p>
-        @foreach ($voucherSessions as $session)
-            <div class="{{ count($voucherSessions) > 1 ? 'col-6' : 'col-12 col-md-6' }}">
-                <div class="card mb-3">
-                    <div class="card-body d-flex justify-content-between rounded p-3">
-                        <div class="d-flex align-items-center w-100">
-                            <div class="icon-stations">
-                                <img
-                                    src="{{ asset('images/brand/chagee.webp') }}"
-                                    alt="CHAGEE"
-                                    onerror="this.onerror=null;this.src='{{ asset('images/brand/chagee.webp') }}';">
-                            </div>
-                            <div class="d-flex flex-column ms-2">
-                                <h6 class="mb-1 text-sm">
-                                    {{ count($voucherSessions) > 1 ? 'SESSION ' . $session['session'] : 'CHAGEE VOUCHER' }}
-                                </h6>
-                                <span class="text-xs">
-                                    <strong>Starts:</strong>
-                                    {{ \Carbon\Carbon::parse($session['starts_at'])->format('M d, Y h:i A') }}
-                                </span>
-                                <span class="text-xs">
-                                    <strong>Ends:</strong>
-                                    {{ $session['ends_at']
-                                        ? \Carbon\Carbon::parse($session['ends_at'])->format('M d, Y h:i A')
-                                        : 'No End Time' }}
-                                </span>
-                                <span class="text-xs">
-                                    <strong>Status:</strong>
-                                    {{ strtoupper($session['status']) }}
-                                </span>
-                                <span class="text-xs">
-                                    <strong>Claims:</strong>
-                                    {{ $session['claimed'] }}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endforeach
-    </div>
-    @endif
-
     <div class="row mt-4">
         <p>Stations</p>
         @foreach ($data['stations'] as $station)
-            <div class="col">
-                <div class="card mb-3">
-                    <div class="card-body d-flex justify-content-between rounded  p-3">
+            @php
+                $stationImg = ((int) $station['id'] === 7)
+                    ? asset('images/rwg/RWG_Gift_Box.webp')
+                    : asset("images/rwg/RWG_Station {$station['id']}_2x.webp");
+            @endphp
+            <div class="col-12 col-sm-6 col-md-4 col-xl-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body d-flex align-items-center rounded p-3">
                         <div class="d-flex align-items-center w-100">
-                            <div class="icon-stations">
-                                <img class="" src="{{ asset("images/station/ST{$station['id']}.webp") }}" alt="Gift Image">
+                            <div class="icon-stations flex-shrink-0">
+                                <img src="{{ $stationImg }}" alt="{{ $station['name'] }}" class="rounded">
                             </div>
-                            <div class="d-flex flex-column">
+                            <div class="d-flex flex-column min-w-0">
                                 <h6 class="mb-1 text-sm">{!! strtoupper($station['name']) !!}</h6>
-                                <span class="text-xs "><span class="font-weight-bold">{{ $station['total_users'] }} Users Completed</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endforeach
-    </div>
-    <div class="row mt-4">
-        <p>Developers</p>
-        @foreach ($data['developers'] as $developer)
-            <div class="col-3">
-                <div class="card mb-3">
-                    <div class="card-body d-flex justify-content-between rounded  p-3">
-                        <div class="d-flex align-items-center w-100">
-                            <div class="icon-stations">
-                                <img class="" src="{{ asset("images/developer/DEV{$developer['id']}.webp") }}" alt="Gift Image">
-                            </div>
-                            <div class="d-flex flex-column">
-                                <h6 class="mb-1 text-sm">{!! strtoupper($developer['name']) !!}</h6>
-                                <span class="text-xs "><span class="font-weight-bold">{{ $developer['total_users'] }} Users Selected</span>
+                                <span class="text-xs font-weight-bold">
+                                    {{ $station['total_users'] }} {{ $station['total_users'] == 1 ? 'User' : 'Users' }} Completed
+                                </span>
                             </div>
                         </div>
                     </div>

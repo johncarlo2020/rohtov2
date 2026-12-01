@@ -1,9 +1,9 @@
 <x-guest-layout>
     <div class="rwg-page-container position-relative" style="max-width: 480px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4rem) !important;">
         <!-- Top Section: Back Link, Resorts World Genting Logo, Burger Menu -->
-        <div class="d-flex align-items-center justify-content-between w-100 mb-4 pt-2">
-            <a href="{{ route('dashboard') }}" class="text-white text-decoration-none p-2" aria-label="Back to Map">
-                <i class="fa-solid fa-chevron-left fs-4"></i>
+        <div class="d-flex align-items-center justify-content-between w-100 mb-4">
+            <a href="{{ route('dashboard') }}" class="rwg-circle-btn" aria-label="Back to Map">
+                <i class="fa-solid fa-chevron-left fs-5"></i>
             </a>
             <div class="flex-grow-1 text-center">
                 @include('components.branding')
@@ -53,7 +53,7 @@
 
             <div class="d-flex flex-column gap-3">
                 <!-- 1. Getting Started & Access -->
-                <div class="border-bottom border-white-50 pb-3">
+                <div class="pb-1">
                     <button type="button"
                             class="faq-accordion-header w-100 text-start bg-transparent border-0 d-flex align-items-center p-0"
                             style="font-size: 0.98rem;"
@@ -84,7 +84,7 @@
                 </div>
 
                 <!-- 2. Camera & QR Code Scanning -->
-                <div class="border-bottom border-white-50 pb-3">
+                <div class="pb-1">
                     <button type="button"
                             class="faq-accordion-header w-100 text-start bg-transparent border-0 d-flex align-items-center p-0"
                             style="font-size: 0.98rem;"
@@ -111,7 +111,7 @@
                 </div>
 
                 <!-- 3. Registration, Login & Entry Limits -->
-                <div class="border-bottom border-white-50 pb-3">
+                <div class="pb-1">
                     <button type="button"
                             class="faq-accordion-header w-100 text-start bg-transparent border-0 d-flex align-items-center p-0"
                             style="font-size: 0.98rem;"
@@ -142,7 +142,7 @@
                 </div>
 
                 <!-- 4. Gameplay & Station Progress -->
-                <div class="border-bottom border-white-50 pb-3">
+                <div class="pb-1">
                     <button type="button"
                             class="faq-accordion-header w-100 text-start bg-transparent border-0 d-flex align-items-center p-0"
                             style="font-size: 0.98rem;"
@@ -208,7 +208,7 @@
 
             <div class="d-flex flex-column gap-3">
                 <!-- General Participation -->
-                <div class="border-bottom border-white-50 pb-3">
+                <div class="pb-1">
                     <button type="button"
                             class="faq-accordion-header w-100 text-start bg-transparent border-0 d-flex align-items-center p-0"
                             style="font-size: 0.98rem;"
@@ -251,7 +251,7 @@
                 </div>
 
                 <!-- Game Mechanics -->
-                <div class="border-bottom border-white-50 pb-3">
+                <div class="pb-1">
                     <button type="button"
                             class="faq-accordion-header w-100 text-start bg-transparent border-0 d-flex align-items-center p-0"
                             style="font-size: 0.98rem;"
@@ -290,7 +290,7 @@
                 </div>
 
                 <!-- Prize Redemption -->
-                <div class="border-bottom border-white-50 pb-3">
+                <div class="pb-1">
                     <button type="button"
                             class="faq-accordion-header w-100 text-start bg-transparent border-0 d-flex align-items-center p-0"
                             style="font-size: 0.98rem;"
@@ -329,7 +329,7 @@
                 </div>
 
                 <!-- Technical Support -->
-                <div class="border-bottom border-white-50 pb-3">
+                <div class="pb-1">
                     <button type="button"
                             class="faq-accordion-header w-100 text-start bg-transparent border-0 d-flex align-items-center p-0"
                             style="font-size: 0.98rem;"
@@ -368,7 +368,7 @@
                 </div>
 
                 <!-- Personal Data & Privacy -->
-                <div class="border-bottom border-white-50 pb-3">
+                <div class="pb-1">
                     <button type="button"
                             class="faq-accordion-header w-100 text-start bg-transparent border-0 d-flex align-items-center p-0"
                             style="font-size: 0.98rem;"
@@ -447,7 +447,7 @@
             </div>
 
             <!-- General Disclaimer Box -->
-            <div class="mt-4 pt-3 border-top border-white-50 text-center">
+            <div class="mt-4 pt-2 text-center">
                 <h3 class="text-white fw-bold mb-2" style="font-size: 0.95rem; color: #ffffff !important;">
                     General Disclaimer
                 </h3>

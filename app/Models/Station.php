@@ -10,6 +10,7 @@ class Station extends Model
     use HasFactory;
     protected $fillable = [
         'name',
+        'description',
         'question',
         'answer_id',
     ];

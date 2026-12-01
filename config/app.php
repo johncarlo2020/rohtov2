@@ -213,4 +213,6 @@ return [
         // 'ExampleClass' => App\Example\ExampleClass::class,
     ])->toArray(),
 
+    'daily_gift_limit' => (int) env('DAILY_GIFT_LIMIT', 300),
+
 ];

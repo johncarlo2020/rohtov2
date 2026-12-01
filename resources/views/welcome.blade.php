@@ -37,21 +37,17 @@
             position: relative;
         }
 
-        .main-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
+        .welcome-content {
             justify-content: space-between;
             align-items: center;
-            padding-top: calc(env(safe-area-inset-top) + 2rem);
-            padding-bottom: calc(env(safe-area-inset-bottom) + 3.5rem);
-            padding-left: 1.5rem;
-            padding-right: 1.5rem;
-            z-index: 2;
+            padding-top: calc(env(safe-area-inset-top, 0px) + 2rem);
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 3.5rem);
+            padding-inline: 1.5rem;
         }
 
         .welcome-logo {
-            max-height: 54px;
+            height: clamp(40px, 10vw, 48px);
+            max-height: 48px;
             width: auto;
             object-fit: contain;
             filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
@@ -115,7 +111,7 @@
 </head>
 
 <body class="antialiased welcome-page">
-    <div class="container main-content text-center">
+    <div class="rwg-page-container welcome-content text-center">
         <!-- Top Section: Logo & Text Header -->
         <div class="w-100 animate-entry">
             <!-- Resorts World Genting Logo -->
@@ -160,10 +156,6 @@
             @endauth
         </div>
     </div>
-
-    @if(auth()->check() && auth()->user()->isUnder18())
-        <x-age-verification-modal :show="true" />
-    @endif
 
     <x-scriptPackages />
 </body>

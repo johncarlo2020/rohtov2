@@ -99,13 +99,11 @@ Route::get('/congratsVote', 'App\Http\Controllers\StationController@congratsVote
 
 Route::group(['middleware' => ['admin']], function () {
     Route::get('/admin', 'App\Http\Controllers\StationController@admin')->name('admin');
+    Route::get('/admin/settings', 'App\Http\Controllers\StationController@settings')->name('settings');
+    Route::post('/admin/daily-gift-limit', 'App\Http\Controllers\StationController@updateDailyGiftLimit')->name('admin.daily_gift_limit.update');
 
     Route::get('/admin/users/export', 'App\Http\Controllers\StationController@exportUsers')->name('users.export');
     Route::get('/admin/users', 'App\Http\Controllers\StationController@users')->name('users');
-
-    Route::get('/admin/gifts', 'App\Http\Controllers\StationController@gifts')->name('gifts');
-    Route::put('/admin/gifts/{id}', 'App\Http\Controllers\StationController@updateStock')->name('gifts.update');
-    Route::get('/admin/gifts/{id}/report', 'App\Http\Controllers\StationController@giftReport')->name('gifts.report');
 
     Route::get('/admin/earlybird', 'App\Http\Controllers\StationController@earlybird')->name('earlybird');
 
@@ -116,11 +114,6 @@ Route::group(['middleware' => ['admin']], function () {
     Route::post('/workshop/scan', 'App\Http\Controllers\WorkshopController@scan')->name('workshop.scan');
 
     Route::post('/admin/logout', 'App\Http\Controllers\LoginController@destroy')->name('admin.logout');
-
-    // Admin Gifts Management Routes
-    // Route::get('/admin/gifts', 'App\Http\Controllers\StationController@adminGifts')->name('admin.gifts');
-    // Route::post('/admin/gifts/{gift}/toggle', 'App\Http\Controllers\StationController@toggleGift')->name('admin.gifts.toggle');
-    // Route::get('/admin/user-gifts', 'App\Http\Controllers\StationController@userGifts')->name('admin.user.gifts');
 
     Route::get('/admin/bookings', [BookingController::class, 'index'])->name('bookings');
     Route::delete('/admin/bookings/{id}', [BookingController::class, 'destroy'])->name('booking.destroy');
@@ -180,9 +173,7 @@ Route::group(['middleware' => ['client']], function () {
         return view('pre-registration-success');
     })->name('congrats.redeemed');
 
-    Route::get('/congrats', function () {
-        return view('congrats');
-    })->name('congrats');
+    Route::get('/congrats', 'App\Http\Controllers\StationController@congrats')->name('congrats');
 
 
 

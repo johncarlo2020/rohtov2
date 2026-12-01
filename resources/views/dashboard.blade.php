@@ -22,13 +22,14 @@
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             position: relative;
-            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 2rem);
         }
 
         .rwg-map-container {
             position: relative;
             width: 100%;
             max-width: 480px;
+            min-height: 100vh;
+            min-height: 100dvh;
             aspect-ratio: 804 / 1748;
             background-image: url('{{ asset('images/rwg/02 RW Genting Winter_map_2x.webp') }}');
             background-size: 100% 100%;
@@ -53,7 +54,8 @@
         }
 
         .rwg-dash-logo {
-            max-height: clamp(38px, 8.5vw, 48px);
+            height: clamp(40px, 10vw, 48px);
+            max-height: 48px;
             width: auto;
             object-fit: contain;
             filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
@@ -94,7 +96,7 @@
 
         .rwg-burger-dropdown {
             position: absolute !important;
-            top: calc(env(safe-area-inset-top, 0px) + 3.9rem) !important;
+            top: calc(env(safe-area-inset-top, 0px) + 4.5rem) !important;
             left: 1rem !important;
             right: 1rem !important;
             width: auto !important;
@@ -198,70 +200,29 @@
             -webkit-user-select: none;
         }
 
-        .rwg-complete-overlay {
-            position: absolute;
-            top: 0;
-            left: 1.5%;
-            width: 97%;
-            height: 57%;
-            border-radius: clamp(6px, 1.8vw, 9px) clamp(6px, 1.8vw, 9px) 0 0;
-            background: rgba(0, 0, 0, 0.68);
-            color: #ffffff;
-            font-family: 'Brown', 'Mulish', sans-serif;
-            font-weight: 800;
-            font-size: clamp(0.7rem, 2.5vw, 0.85rem);
-            letter-spacing: clamp(0.4px, 0.6vw, 0.8px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-transform: uppercase;
-            pointer-events: none;
-        }
-
-        .rwg-pin-check-left,
-        .rwg-pin-check-right {
-            position: absolute;
-            bottom: 2%;
-            height: 34%;
-            aspect-ratio: 1;
-            background: #C82333;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: clamp(0.8rem, 2.8vw, 1rem);
-            font-weight: 900;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-            border: clamp(1.5px, 0.5vw, 2px) solid #ffffff;
-            pointer-events: none;
-        }
-
-        .rwg-pin-check-left {
-            left: 0;
-        }
-
-        .rwg-pin-check-right {
-            right: 0;
-        }
-
-        /* Bottom Action Button */
+        /* Bottom Action Banner */
         .rwg-dash-footer {
             position: absolute;
-            top: 80.5%;
+            top: 82.0%;
             left: 50%;
             transform: translateX(-50%);
-            width: 84%;
-            max-width: 330px;
+            width: 92%;
+            max-width: 340px;
             z-index: 40;
             text-align: center;
         }
 
-        .rwg-dash-footer .rwg-btn-gold {
-            font-size: clamp(0.85rem, 3.4vw, 1rem);
-            letter-spacing: clamp(0.5px, 0.8vw, 1px);
-            padding: clamp(0.75rem, 2.6vw, 0.9rem) clamp(1rem, 3.5vw, 2rem);
+        .rwg-dash-footer .rwg-explore-banner {
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: clamp(1rem, 4.4vw, 1.25rem);
+            letter-spacing: clamp(0.4px, 0.2vw, 0.9px);
+            text-transform: uppercase;
             white-space: nowrap;
+            -webkit-text-stroke: 5px #DF3B3E;
+            paint-order: stroke fill;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            cursor: default;
         }
 
         @media (max-width: 380px) {
@@ -286,7 +247,7 @@
             }
 
             .rwg-dash-footer {
-                width: 88%;
+                width: 78%;
             }
         }
 
@@ -405,17 +366,17 @@
             <!-- ============================================== -->
             @if($allCompleted)
                 @if($isRedeemed)
-                    <a href="{{ route('congrats') }}" class="rwg-checkpoint-node" style="top: 29.5%; left: 54.0%; width: 36.0%; z-index: 28;" title="Reward Claimed">
+                    <a href="{{ route('congrats') }}" class="rwg-checkpoint-node" style="top: 30.0%; left: 53.0%; width: 27.0%; z-index: 28;" title="Reward Claimed">
                         <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 7_2x.webp') }}" class="rwg-checkpoint-img" alt="Gift Redemption">
                     </a>
                 @else
-                    <a href="#" data-bs-toggle="modal" data-bs-target="#redeemModal" class="rwg-checkpoint-node" style="top: 29.5%; left: 54.0%; width: 36.0%; z-index: 28;" title="Claim Gift">
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#redeemModal" class="rwg-checkpoint-node" style="top: 30.0%; left: 53.0%; width: 27.0%; z-index: 28;" title="Claim Gift">
                         <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 7_2x.webp') }}" class="rwg-checkpoint-img" alt="Gift Redemption">
                     </a>
                 @endif
             @else
                 <div class="rwg-checkpoint-node"
-                     style="top: 29.5%; left: 54.0%; width: 36.0%; z-index: 28; cursor: pointer;"
+                     style="top: 30.0%; left: 53.0%; width: 27.0%; z-index: 28; cursor: pointer;"
                      data-bs-toggle="modal"
                      data-bs-target="#giftLockedModal"
                      title="Gift Redemption (Locked)">
@@ -426,86 +387,52 @@
             <!-- ============================================== -->
             <!-- STATION 6: SKYAVENUE                           -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 6) }}" class="rwg-checkpoint-node" style="top: 33.5%; left: 16.0%; width: 42.0%;" title="SkyAvenue (Near Level 1, Swensen's)">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 6_2x.webp') }}" class="rwg-checkpoint-img" alt="SkyAvenue">
-                @if($s6Done)
-                    <div class="rwg-complete-overlay">COMPLETE</div>
-                    <div class="rwg-pin-check-right"><i class="fa-solid fa-check"></i></div>
-                @endif
+            <a href="{{ route('station', 6) }}" class="rwg-checkpoint-node" style="top: 34.5%; left: 22.0%; width: 31.0%;" title="SkyAvenue (Near Level 1, Swensen's)">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 6' . ($s6Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="SkyAvenue">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 5: PAVILION HALL                       -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 5) }}" class="rwg-checkpoint-node" style="top: 38.5%; left: 51.0%; width: 42.0%;" title="Pavilion Hall">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 5_2x.webp') }}" class="rwg-checkpoint-img" alt="Pavilion Hall">
-                @if($s5Done)
-                    <div class="rwg-complete-overlay">COMPLETE</div>
-                    <div class="rwg-pin-check-left"><i class="fa-solid fa-check"></i></div>
-                @endif
+            <a href="{{ route('station', 5) }}" class="rwg-checkpoint-node" style="top: 36.5%; left: 57.0%; width: 32.0%;" title="Pavilion Hall">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 5' . ($s5Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Pavilion Hall">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 4: KIMHUA ATRIUM                       -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 4) }}" class="rwg-checkpoint-node" style="top: 47.5%; left: 8.0%; width: 43.0%;" title="Kimhua Atrium">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 4_2x.webp') }}" class="rwg-checkpoint-img" alt="Kimhua Atrium">
-                @if($s4Done)
-                    <div class="rwg-complete-overlay">COMPLETE</div>
-                    <div class="rwg-pin-check-right"><i class="fa-solid fa-check"></i></div>
-                @endif
+            <a href="{{ route('station', 4) }}" class="rwg-checkpoint-node" style="top: 46.5%; left: 11.5%; width: 32.0%;" title="Kimhua Atrium">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 4' . ($s4Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Kimhua Atrium">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 3: GENTING SKYWORLDS THEME PARK        -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 3) }}" class="rwg-checkpoint-node" style="top: 52.5%; left: 51.0%; width: 42.0%;" title="Genting SkyWorlds Studio Plaza">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 3_2x.webp') }}" class="rwg-checkpoint-img" alt="Genting SkyWorlds">
-                @if($s3Done)
-                    <div class="rwg-complete-overlay">COMPLETE</div>
-                    <div class="rwg-pin-check-left"><i class="fa-solid fa-check"></i></div>
-                @endif
+            <a href="{{ route('station', 3) }}" class="rwg-checkpoint-node" style="top: 49.5%; left: 56.5%; width: 32.0%;" title="Genting SkyWorlds Studio Plaza">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 3' . ($s3Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Genting SkyWorlds">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 2: ARENA OF STARS                      -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 2) }}" class="rwg-checkpoint-node" style="top: 61.5%; left: 8.0%; width: 38.0%;" title="Arena of Stars">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 2_2x.webp') }}" class="rwg-checkpoint-img" alt="Arena of Stars">
-                @if($s2Done)
-                    <div class="rwg-complete-overlay">COMPLETE</div>
-                    <div class="rwg-pin-check-right"><i class="fa-solid fa-check"></i></div>
-                @endif
+            <a href="{{ route('station', 2) }}" class="rwg-checkpoint-node" style="top: 58.5%; left: 6.0%; width: 32.0%;" title="Arena of Stars">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 2' . ($s2Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Arena of Stars">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 1: MADISON SQUARE                      -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 1) }}" class="rwg-checkpoint-node" style="top: 66.5%; left: 50.0%; width: 42.0%;" title="Madison Square">
-                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 1_2x.webp') }}" class="rwg-checkpoint-img" alt="Madison Square">
-                @if($s1Done)
-                    <div class="rwg-complete-overlay">COMPLETE</div>
-                    <div class="rwg-pin-check-left"><i class="fa-solid fa-check"></i></div>
-                @endif
+            <a href="{{ route('station', 1) }}" class="rwg-checkpoint-node" style="top: 63.5%; left: 54.5%; width: 32.0%;" title="Madison Square">
+                <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 1' . ($s1Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Madison Square">
             </a>
 
             <!-- ============================================== -->
-            <!-- BOTTOM CTA BUTTON: EXPLORE THE EXCITEMENT      -->
+            <!-- BOTTOM BANNER: EXPLORE THE EXCITEMENT          -->
             <!-- ============================================== -->
-            <div class="rwg-dash-footer">
-                @if($allCompleted && !$isRedeemed)
-                    <button type="button" class="rwg-btn-gold" data-bs-toggle="modal" data-bs-target="#redeemModal">
-                        EXPLORE THE EXCITEMENT
-                    </button>
-                @elseif($allCompleted && $isRedeemed)
-                    <a href="{{ route('congrats') }}" class="rwg-btn-gold text-decoration-none">
-                        EXPLORE THE EXCITEMENT
-                    </a>
-                @else
-                    <button type="button" class="rwg-btn-gold" data-bs-toggle="offcanvas" data-bs-target="#stationDrawer">
-                        EXPLORE THE EXCITEMENT
-                    </button>
-                @endif
+            <div class="rwg-dash-footer" style="pointer-events: none;">
+                <div class="rwg-explore-banner">
+                    EXPLORE THE EXCITEMENT
+                </div>
             </div>
         </div>
     </div>
@@ -570,9 +497,11 @@
                                     </span>
                                 @endif
                             </div>
-                            <div class="small text-white-50" style="font-size: 0.82rem; line-height: 1.3;">
-                                {!! $station->description !!}
-                            </div>
+                            @if(!empty($station->description))
+                                <div class="small text-white-50" style="font-size: 0.82rem; line-height: 1.3;">
+                                    {{ $station->description }}
+                                </div>
+                            @endif
                         </div>
                     </a>
                 @endforeach
@@ -611,33 +540,52 @@
     </div>
 
     <!-- ============================================================== -->
-    <!-- REDEMPTION MODAL                                               -->
+    <!-- REDEMPTION MODAL (Image 1: Mission Accomplished)               -->
     <!-- ============================================================== -->
     <div class="modal fade" id="redeemModal" tabindex="-1" aria-labelledby="redeemModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered text-dark">
-            <div class="modal-content text-center p-3" style="border-radius: 20px;">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body pt-0">
-                    <div class="mb-3">
-                        <i class="fa-solid fa-gift fa-3x" style="color: #D4952B;"></i>
-                    </div>
-                    <h4 class="modal-title font-weight-bold mb-2">Claim Your Gift</h4>
-                    <p class="text-muted small mb-4">
-                        Congratulations on completing all 6 stations across Resorts World Genting! Confirm below to claim your exclusive Winter Wonderland gift.
-                    </p>
-
-                    <div id="redeemMsg" class="mb-3"></div>
-
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 340px; width: 90%; margin-left: auto !important; margin-right: auto !important;">
+            <div class="modal-content rounded-4 border-0 p-4 shadow-lg text-center" style="background: #ffffff !important; color: #1E0B2B !important; margin: 0 auto !important; border-radius: 24px !important;">
+                <div class="modal-body p-0">
                     @if($isDailyQuotaFull)
-                        <div class="alert alert-warning py-2 px-3 small">
-                            Today's daily quota of 300 gifts has been reached. Please check back tomorrow!
+                        <!-- Red exclamation circle icon -->
+                        <div class="mb-3 d-flex justify-content-center">
+                            <div style="width: 56px; height: 56px; border-radius: 50%; border: 3px solid #E53E3E; display: flex; align-items: center; justify-content: center; color: #E53E3E; font-size: 1.7rem;">
+                                <i class="fa-solid fa-exclamation"></i>
+                            </div>
                         </div>
-                    @else
-                        <button type="button" id="confirmRedeemBtn" class="rwg-btn-gold py-2 w-100">
-                            CONFIRM & REDEEM GIFT
+
+                        <h4 id="redeemModalLabel" class="fw-bold mb-3" style="font-size: 1.15rem; color: #1E0B2B !important; line-height: 1.35;">
+                            Gift redemption limit to {{ $dailyLimit }} redemption per day.
+                        </h4>
+
+                        <p class="small mb-4" style="font-size: 0.9rem; line-height: 1.5; color: #4A5568 !important;">
+                            Fully redeemed.<br>
+                            Please come back again tomorrow.
+                        </p>
+
+                        <button type="button" class="rwg-btn-gold border-0 w-100 py-2" data-bs-dismiss="modal">
+                            NEXT
                         </button>
+                    @else
+                        <!-- Green checkmark circle icon -->
+                        <div class="mb-3 d-flex justify-content-center">
+                            <div style="width: 56px; height: 56px; border-radius: 50%; border: 3px solid #16D916; display: flex; align-items: center; justify-content: center; color: #16D916; font-size: 1.7rem;">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                        </div>
+
+                        <h4 id="redeemModalLabel" class="fw-bold mb-3" style="font-size: 1.12rem; color: #1E120A; line-height: 1.35;">
+                            Mission Accomplished!<br>
+                            You've Unlocked Your Prize!
+                        </h4>
+
+                        <p class="small mb-4" style="font-size: 0.88rem; line-height: 1.5; color: #555555 !important;">
+                            Congratulations! You have successfully found and scanned all 6 stations across the Genting Winter Wonderland. The ultimate treasure is now yours to claim!
+                        </p>
+
+                        <a href="{{ route('station.giftselection') }}" class="rwg-btn-gold py-2 w-100 text-decoration-none">
+                            NEXT
+                        </a>
                     @endif
                 </div>
             </div>

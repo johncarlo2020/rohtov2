@@ -1,13 +1,14 @@
 <x-guest-layout>
     <div class="rwg-page-container position-relative">
         <!-- Top Section: Back Link & Resorts World Genting Logo -->
-        <div class="d-flex align-items-center justify-content-between w-100 mb-4 pt-2">
-            <a href="{{ route('dashboard') }}" class="text-white text-decoration-none p-2" aria-label="Back to Map">
-                <i class="fa-solid fa-chevron-left fs-4"></i>
+        <div class="d-flex align-items-center justify-content-between w-100 mb-4">
+            <a href="{{ route('dashboard') }}" class="rwg-circle-btn" aria-label="Back to Map">
+                <i class="fa-solid fa-chevron-left fs-5"></i>
             </a>
-            <div class="flex-grow-1 text-center pe-4">
+            <div class="flex-grow-1 text-center">
                 @include('components.branding')
             </div>
+            <div style="width: 48px; flex-shrink: 0;"></div>
         </div>
 
         <!-- Page Title -->
@@ -70,8 +71,16 @@
                     <input type="text"
                            id="grc_id"
                            name="grc_id"
+                           inputmode="numeric"
+                           minlength="8"
+                           maxlength="10"
+                           pattern="\d{8,10}"
+                           autocorrect="off"
+                           autocapitalize="none"
+                           spellcheck="false"
+                           oninput="this.value = this.value.replace(/\D+/g, '').slice(0, 10)"
                            value="{{ old('grc_id', $user->grc_id) }}"
-                           placeholder="{{ empty($user->grc_id) ? 'Key-in your GRC Member ID (optional)' : '' }}"
+                           placeholder="{{ empty($user->grc_id) ? 'Enter 8-10 digit GRC Member ID (optional)' : '' }}"
                            :readonly="!isEditing || hasExistingGrcId"
                            :class="(isEditing && !hasExistingGrcId) ? 'rwg-input-editable' : 'rwg-input-readonly'"
                            {{ !empty($user->grc_id) ? 'disabled tabindex=-1' : '' }}>
@@ -102,15 +111,14 @@
 
             @if(session('status') === 'profile-updated')
                 <!-- Success Notification Modal (Account Updated Successfully!) -->
-                <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
-                     style="position: fixed; inset: 0; width: 100vw; height: 100vh; display: flex !important; align-items: center; justify-content: center; z-index: 10500; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px);">
+                <div class="rwg-age-modal-backdrop">
                     <div class="bg-white text-dark p-4 rounded-4 text-center shadow-lg w-100"
                          style="max-width: 360px; border-radius: 24px !important; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
                         
-                        <!-- Red exclamation circle icon -->
+                        <!-- Green checkmark circle icon -->
                         <div class="mb-3 d-flex justify-content-center">
-                            <div style="width: 58px; height: 58px; border-radius: 50%; border: 3px solid #E03546; display: flex; align-items: center; justify-content: center; color: #E03546; font-size: 2.2rem; font-weight: 700; font-family: sans-serif; line-height: 1;">
-                                !
+                            <div style="width: 58px; height: 58px; border-radius: 50%; border: 3px solid #16D916; display: flex; align-items: center; justify-content: center; color: #16D916; font-size: 1.75rem;">
+                                <i class="fa-solid fa-check"></i>
                             </div>
                         </div>
 
@@ -121,19 +129,13 @@
 
                         <!-- Message -->
                         <p class="text-secondary small mb-4" style="line-height: 1.5; font-size: 0.88rem; color: #555555 !important;">
-                            For your security, you need to sign in again.<br>
-                            Please click the verification link we just sent<br>
-                            to your email to access your account.
+                            Your profile details have been updated.
                         </p>
 
-                        <!-- GOT IT Button: logs out and redirects to login -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <input type="hidden" name="redirect" value="{{ route('login') }}">
-                            <button type="submit" class="rwg-btn-gold py-2 w-100">
-                                GOT IT
-                            </button>
-                        </form>
+                        <!-- GOT IT Button -->
+                        <a href="{{ route('dashboard') }}" class="rwg-btn-gold py-2 w-100 text-decoration-none">
+                            GOT IT
+                        </a>
                     </div>
                 </div>
             @endif

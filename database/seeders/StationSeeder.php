@@ -22,28 +22,32 @@ class StationSeeder extends Seeder
     {
         $stations = [
             1 => [
-                'name' => 'Madison Square',
-                'description' => 'Madison Square',
+                'name' => 'Genting SkyWorlds Theme Park (Gateway Entrance)',
+                'description' => '云顶天城世界主题乐园（云天大道入口处）',
             ],
             2 => [
                 'name' => 'Arena of Stars',
-                'description' => 'Arena of Stars',
+                'description' => '云星剧场',
             ],
             3 => [
-                'name' => 'Genting SkyWorlds Theme Park – Studio Plaza',
-                'description' => 'Genting SkyWorlds Theme Park<br>Studio Plaza',
+                'name' => 'Genting SkyWorlds Theme Park (Studio Plaza)',
+                'description' => '云顶天城世界主题乐园（时光广场）',
             ],
             4 => [
                 'name' => 'Kimhua Atrium',
-                'description' => 'Kimhua Atrium',
+                'description' => '金华庭',
             ],
             5 => [
-                'name' => 'Pavilion Hall',
-                'description' => 'Pavilion Hall<br>Near Skyropolis Indoor Theme Park',
+                'name' => 'Pavilion Hall (Near Skytropolis Indoor Theme Park)',
+                'description' => 'Pavilion Hall (邻近天城室内游乐园)',
             ],
             6 => [
-                'name' => "SkyAvenue",
-                'description' => "SkyAvenue<br>Near Level 1, Swensen's",
+                'name' => "SkyAvenue (Near Level 1, Swensen's)",
+                'description' => "云天大道（邻近Level 1, Swensen's）",
+            ],
+            7 => [
+                'name' => 'Gift Redemption',
+                'description' => null,
             ],
         ];
 
@@ -63,7 +67,7 @@ class StationSeeder extends Seeder
                 'fname' => 'admin',
                 'number' => '0123456789',
                 'country' => 'Malaysia',
-                'password' => Hash::make('WowsomeIproperty2026'),
+                'password' => Hash::make('WowsomeGenting2026'),
             ]
         );
 

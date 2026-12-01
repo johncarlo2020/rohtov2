@@ -95,6 +95,15 @@ class User extends Authenticatable
         return Carbon::parse($this->dob)->age < 18;
     }
 
+    public function hasAcceptedAllCheckboxes(): bool
+    {
+        if (empty($this->terms_accepted_at)) {
+            return false;
+        }
+
+        return $this->isUnder18() ? (bool) $this->guardian_consent : true;
+    }
+
     public function userGift()
     {
         return $this->hasOne(UserGift::class);

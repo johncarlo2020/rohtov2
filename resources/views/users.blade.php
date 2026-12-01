@@ -118,15 +118,17 @@
                             <th>ID</th>
                             <th>Fullname</th>
                             <th>Email</th>
-                            <th>Preferred Location</th>
-                            <th>Property Budget</th>
-                            <th>Marketing</th>
+                            <th>Phone</th>
+                            <th>Date of Birth</th>
+                            <th>GRC ID</th>
+                            <th>Below 18</th>
+                            <th>PDPS</th>
+                            <th>Biometric Consent</th>
+                            <th>Loyalty T&C</th>
+                            <th>Guardian Consent</th>
                             <th>Registration Timestamp</th>
                             @foreach ($data['stations'] as $station)
-                            <th>{!! strtoupper($station['name']) !!}</th>
-                            @endforeach
-                            @foreach ($data['developers'] as $developer)
-                                <th>{{ strtoupper($developer['name']) }}</th>
+                                <th>{!! strtoupper($station['name']) !!}</th>
                             @endforeach
                             <th>Action</th>
                         </tr>

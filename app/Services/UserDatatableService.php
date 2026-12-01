@@ -66,11 +66,8 @@ class UserDatatableService
             $query->where(function ($q) use ($search) {
                 $q->where('fname', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('property_budget', 'like', "%{$search}%")
-                    ->orWhere('marketing', 'like', "%{$search}%")
-                    ->orWhereHas('developers.projects', function ($pq) use ($search) {
-                        $pq->where('address', 'like', "%{$search}%");
-                    });
+                    ->orWhere('number', 'like', "%{$search}%")
+                    ->orWhere('grc_id', 'like', "%{$search}%");
             });
         }
 
@@ -85,7 +82,7 @@ class UserDatatableService
         $today = Carbon::today();
         $total = $this->baseQuery()->count();
         $userToday = (clone $this->baseQuery())->whereDate('created_at', $today)->count();
-        $completedUsers = (clone $this->baseQuery())->has('stationUser', '>=', 5)->count();
+        $completedUsers = (clone $this->baseQuery())->has('stationUser', '>=', 6)->count();
 
         $percentage = $total > 0
             ? number_format(($completedUsers / $total) * 100, 2)
@@ -130,8 +127,6 @@ class UserDatatableService
         $query = $this->filteredQuery($request)
             ->with([
                 'stationUser',
-                'developers.projects',
-                'userGift.gift',
                 'roles',
             ]);
 
@@ -142,9 +137,15 @@ class UserDatatableService
             0 => 'id',
             1 => 'fname',
             2 => 'email',
-            4 => 'property_budget',
-            5 => 'marketing',
-            6 => 'created_at',
+            3 => 'number',
+            4 => 'dob',
+            5 => 'grc_id',
+            6 => 'dob',
+            7 => 'terms_accepted_at',
+            8 => 'terms_accepted_at',
+            9 => 'terms_accepted_at',
+            10 => 'guardian_consent',
+            11 => 'created_at',
         ];
 
         $orderColIndex = $request->input('order.0.column', 0);
@@ -188,48 +189,13 @@ class UserDatatableService
      */
     protected function formatRow(User $user, int $iteration, $stations, $developers): array
     {
-        $locations = $user->developers
-            ? $user->developers
-                ->map(fn($dev) => optional($dev->projects?->first())->address)
-                ->filter()
-                ->unique()
-                ->values()
-            : collect();
-
-        $locHtml = $locations->isEmpty()
-            ? '-'
-            : $locations->map(fn($loc) => '<div>' . e($loc) . '</div>')->implode('');
-
         $userStationIds = $user->stationUser ? $user->stationUser->pluck('station_id')->all() : [];
         $stationCols = [];
 
         foreach ($stations as $sId => $sName) {
             $hasStation = in_array($sId, $userStationIds);
             $class = $hasStation ? 'text-success' : 'text-danger';
-
-            if ($sId == 1) {
-                $val = $hasStation ? 'Yes' : 'No';
-                if ($user->is_early_bird && $user->source_of_channel) {
-                    $val .= '<br><small class="text-muted">Channel:' . e($user->source_of_channel) . '</small>';
-                }
-            } elseif ($sId == 3 && $hasStation) {
-                $giftName = e($user->userGift?->gift?->name ?? 'No Gift');
-                $giftDate = $user->userGift?->created_at ? Carbon::parse($user->userGift->created_at)->toDayDateTimeString() : '-';
-                $val = $giftName . '<br><small class="text-muted">' . $giftDate . '</small>';
-            } else {
-                $val = $hasStation ? 'Yes' : 'No';
-            }
-
-            $stationCols[] = '<span class="text-sm mb-0 ' . $class . '">' . $val . '</span>';
-        }
-
-        $userDevIds = $user->developers ? $user->developers->pluck('id')->all() : [];
-        $devCols = [];
-
-        foreach ($developers as $dId => $dName) {
-            $hasDev = in_array($dId, $userDevIds);
-            $class = $hasDev ? 'text-success' : 'text-danger';
-            $devCols[] = '<span class="' . $class . '">' . ($hasDev ? 'Yes' : 'No') . '</span>';
+            $stationCols[] = '<span class="text-sm mb-0 ' . $class . '">' . ($hasStation ? 'Yes' : 'No') . '</span>';
         }
 
         if ($user->isProtectedAdmin()) {
@@ -238,20 +204,33 @@ class UserDatatableService
             $actionHtml = '<button class="btn btn-danger btn-sm delete-user-btn" data-user-id="' . $user->id . '" data-user-name="' . e($user->fname) . '">Delete</button>';
         }
 
-        $budget = is_array($user->property_budget) ? implode(', ', $user->property_budget) : ($user->property_budget ?? '-');
-        $marketing = is_array($user->marketing) ? implode(', ', $user->marketing) : ($user->marketing ?? '-');
-        $fname = is_array($user->fname) ? implode(' ', $user->fname) : (string)$user->fname;
-        $email = is_array($user->email) ? implode(', ', $user->email) : (string)$user->email;
+        $fname = is_array($user->fname) ? implode(' ', $user->fname) : (string) $user->fname;
+        $email = is_array($user->email) ? implode(', ', $user->email) : (string) $user->email;
+        $dobText = $user->dob ? Carbon::parse($user->dob)->format('d M Y') : '-';
+        $below18 = $user->isUnder18();
+        $termsAccepted = !empty($user->terms_accepted_at);
+        $guardianAccepted = $below18 ? (bool) $user->guardian_consent : null;
+
+        $yesNo = fn(bool $val) => '<span class="text-sm mb-0 ' . ($val ? 'text-success' : 'text-danger') . '">' . ($val ? 'Yes' : 'No') . '</span>';
+        $below18Html = '<span class="text-sm mb-0 ' . ($below18 ? 'text-warning fw-bold' : 'text-secondary') . '">' . ($below18 ? 'Yes' : 'No') . '</span>';
+        $guardianHtml = is_null($guardianAccepted)
+            ? '<span class="text-sm mb-0 text-secondary">N/A</span>'
+            : $yesNo($guardianAccepted);
 
         return array_merge([
             '<span class="d-none user-id-holder" data-user-id="' . $user->id . '"></span>' . $iteration,
             e($fname),
             e($email),
-            $locHtml,
-            e($budget),
-            e($marketing),
+            e($user->number ?? '-'),
+            e($dobText),
+            e($user->grc_id ?? '-'),
+            $below18Html,
+            $yesNo($termsAccepted),
+            $yesNo($termsAccepted),
+            $yesNo($termsAccepted),
+            $guardianHtml,
             $user->created_at ? Carbon::parse($user->created_at)->toDayDateTimeString() : '-',
-        ], $stationCols, $devCols, [$actionHtml]);
+        ], $stationCols, [$actionHtml]);
     }
 
     /**
@@ -296,57 +275,46 @@ class UserDatatableService
                 'ID',
                 'Fullname',
                 'Email',
-                'Preferred Location',
-                'Property Budget',
-                'Marketing',
+                'Phone',
+                'Date of Birth',
+                'GRC ID',
+                'Below 18',
+                'PDPS',
+                'Biometric Consent',
+                'Loyalty T&C',
+                'Guardian Consent',
                 'Registration Timestamp',
             ];
             foreach ($stations as $name) {
                 $headers[] = strtoupper($name);
             }
-            foreach ($developers as $name) {
-                $headers[] = strtoupper($name);
-            }
             fputcsv($handle, $headers);
 
             $iteration = 1;
-            $query->chunk(500, function ($users) use ($handle, $stations, $developers, &$iteration) {
+            $query->with('stationUser')->chunk(500, function ($users) use ($handle, $stations, &$iteration) {
                 foreach ($users as $user) {
-                    $locations = $user->developers
-                        ->map(fn($d) => optional($d->projects->first())->address)
-                        ->filter()
-                        ->unique()
-                        ->implode(', ');
+                    $below18 = $user->isUnder18();
+                    $termsAccepted = !empty($user->terms_accepted_at) ? 'Yes' : 'No';
+                    $guardianConsent = $below18 ? ($user->guardian_consent ? 'Yes' : 'No') : 'N/A';
 
                     $row = [
                         $iteration++,
                         $user->fname,
                         $user->email,
-                        $locations ?: '-',
-                        $user->property_budget ?? '-',
-                        $user->marketing ?? '-',
+                        $user->number ?? '-',
+                        $user->dob ? Carbon::parse($user->dob)->format('d M Y') : '-',
+                        $user->grc_id ?? '-',
+                        $below18 ? 'Yes' : 'No',
+                        $termsAccepted,
+                        $termsAccepted,
+                        $termsAccepted,
+                        $guardianConsent,
                         Carbon::parse($user->created_at)->toDayDateTimeString(),
                     ];
 
                     $userStationIds = $user->stationUser->pluck('station_id')->all();
                     foreach ($stations as $sId => $sName) {
-                        $hasStation = in_array($sId, $userStationIds);
-                        if ($sId == 1) {
-                            $val = $hasStation ? 'Yes' : 'No';
-                            if ($user->is_early_bird && $user->source_of_channel) {
-                                $val .= " (Channel: {$user->source_of_channel})";
-                            }
-                        } elseif ($sId == 3 && $hasStation) {
-                            $val = $user->userGift?->gift?->name ?? 'No Gift';
-                        } else {
-                            $val = $hasStation ? 'Yes' : 'No';
-                        }
-                        $row[] = $val;
-                    }
-
-                    $userDevIds = $user->developers->pluck('id')->all();
-                    foreach ($developers as $dId => $dName) {
-                        $row[] = in_array($dId, $userDevIds) ? 'Yes' : 'No';
+                        $row[] = in_array($sId, $userStationIds) ? 'Yes' : 'No';
                     }
 
                     fputcsv($handle, $row);

@@ -16,6 +16,14 @@
         align-items: center;
         width: 100%;
         height: 100%;
+        padding: 1rem;
+    }
+
+    .main-background {
+        min-height: 0;
+        height: 100%;
+        background-attachment: scroll;
+        background-position: center;
     }
 
     .admin-card {
@@ -177,6 +185,14 @@
         align-items: center;
         width: 100%;
         height: 100%;
+        padding: 1rem;
+    }
+
+    .main-background {
+        min-height: 0;
+        height: 100%;
+        background-attachment: scroll;
+        background-position: center;
     }
 
         .admin-card {

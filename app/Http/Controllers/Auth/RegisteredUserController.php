@@ -31,11 +31,14 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'dob' => ['required', 'date', 'before:today'],
             'number' => ['nullable', 'string', 'max:30'],
-            'grc_id' => ['nullable', 'string', 'max:50'],
+            'grc_id' => ['nullable', 'string', 'regex:/^\d{8,10}$/', 'unique:users,grc_id'],
             'terms_conditions' => ['required', 'accepted'],
             'privacy_policy' => ['required', 'accepted'],
             'biometric_consent' => ['nullable'],
             'guardian_consent' => ['nullable'],
+        ], [
+            'grc_id.regex' => 'GRC Member ID must be 8 to 10 digits only.',
+            'grc_id.unique' => 'This GRC Member ID is already registered.',
         ]);
 
         // Age verification check (< 18 years old requires guardian supervision consent)

@@ -34,12 +34,6 @@
         {{ $slot }}
     </main>
 
-    @if(auth()->check() && auth()->user()->isUnder18())
-        <x-age-verification-modal :show="true" />
-    @endif
-
-    @include('components.footer')
-
     <!-- Common JavaScript packages -->
     <x-scriptPackages />
 

@@ -35,11 +35,45 @@ class StationController extends Controller
 {
   public function index(Station $station)
   {
+    $authUser = auth()->user();
+    $alreadyRedeemed = $authUser
+      ? UserGift::where('user_id', $authUser->id)->where('is_redeemed', true)->exists()
+      : false;
+
+    if ((int) $station->id === 7) {
+      if (!$authUser || !$authUser->hasCompletedAllStations()) {
+        return redirect()->route('dashboard');
+      }
+      if ($alreadyRedeemed) {
+        return redirect()->route('congrats');
+      }
+      $user = false;
+      return view("station", compact("station", "user"));
+    }
+
+    if ($authUser && ($alreadyRedeemed || $authUser->hasCompletedAllStations())) {
+      return redirect()->route('congrats');
+    }
+
     $user = StationUser::where("user_id", auth()->id())
       ->where("station_id", $station->id)
       ->exists();
 
     return view("station", compact("station", "user"));
+  }
+
+  public function congrats()
+  {
+    $authUser = auth()->user();
+    $giftRedeemed = $authUser
+      ? UserGift::where('user_id', $authUser->id)->where('is_redeemed', true)->exists()
+      : false;
+
+    if (!$authUser || (!$giftRedeemed && !$authUser->hasCompletedAllStations())) {
+      return redirect()->route('dashboard');
+    }
+
+    return view('congrats');
   }
 
   public function developer(Request $request, $developerId)
@@ -147,12 +181,12 @@ class StationController extends Controller
       ->where("is_redeemed", true)
       ->exists();
 
-    // Check today's redemption limit (300)
+    // Check today's redemption limit (configurable via DAILY_GIFT_LIMIT)
     $today = \Carbon\Carbon::today();
     $todayRedeemedCount = \App\Models\UserGift::whereDate('redeemed_at', $today)
       ->where('is_redeemed', true)
       ->count();
-    $dailyLimit = 300;
+    $dailyLimit = $this->getDailyGiftLimit();
     $dailyQuotaRemaining = max(0, $dailyLimit - $todayRedeemedCount);
     $isDailyQuotaFull = $dailyQuotaRemaining <= 0;
 
@@ -169,6 +203,41 @@ class StationController extends Controller
       "dailyQuotaRemaining",
       "isDailyQuotaFull"
     ));
+  }
+
+  protected function getDailyGiftLimit(): int
+  {
+    if (!app()->runningUnitTests() && Storage::disk('local')->exists('daily_gift_limit.txt')) {
+      return max(0, (int) trim(Storage::disk('local')->get('daily_gift_limit.txt')));
+    }
+
+    return max(0, (int) config('app.daily_gift_limit', 300));
+  }
+
+  public function settings()
+  {
+    $dailyLimit = $this->getDailyGiftLimit();
+    $todayRedeemedCount = UserGift::whereDate('redeemed_at', Carbon::today())
+      ->where('is_redeemed', true)
+      ->count();
+
+    return view('admin.settings', compact('dailyLimit', 'todayRedeemedCount'));
+  }
+
+  public function updateDailyGiftLimit(Request $request)
+  {
+    if ($request->boolean('reset')) {
+      Storage::disk('local')->delete('daily_gift_limit.txt');
+      return back()->with('success', 'Daily gift limit reset to default (' . $this->getDailyGiftLimit() . ').');
+    }
+
+    $validated = $request->validate([
+      'daily_gift_limit' => ['required', 'integer', 'min:0'],
+    ]);
+
+    Storage::disk('local')->put('daily_gift_limit.txt', (string) $validated['daily_gift_limit']);
+
+    return back()->with('success', 'Daily gift limit updated to ' . $validated['daily_gift_limit'] . '.');
   }
 
   public function scanner()
@@ -223,6 +292,25 @@ class StationController extends Controller
         "status" => "error",
         "message" => "Invalid QR code for this station.",
       ], 400);
+    }
+
+    if ($station_id === 7) {
+      $redeemResponse = $this->redeemGift($request);
+      $redeemData = $redeemResponse->getData(true);
+      if ($redeemResponse->getStatusCode() !== 200 || !($redeemData['success'] ?? false)) {
+        return response()->json([
+          "status" => "error",
+          "quota_full" => (bool) ($redeemData['quota_full'] ?? false),
+          "message" => $redeemData['message'] ?? "Unable to redeem gift.",
+        ], $redeemResponse->getStatusCode() !== 200 ? $redeemResponse->getStatusCode() : 422);
+      }
+
+      return response()->json([
+        "status" => "success",
+        "type" => "gift",
+        "message" => "Gift redeemed successfully!",
+        "redirect_url" => route('congrats'),
+      ], 200);
     }
 
     $userId = auth()->id();
@@ -764,11 +852,26 @@ class StationController extends Controller
 
   public function giftSelection(Request $request)
   {
-    $userId = auth()->id();
+    $user = auth()->user();
 
-    $isRedeemed = \App\Models\UserGift::where("user_id", $userId)
+    if (!$user || !$user->hasCompletedAllStations()) {
+      return redirect()->route('dashboard');
+    }
+
+    $isRedeemed = \App\Models\UserGift::where("user_id", $user->id)
       ->where("is_redeemed", true)
       ->exists();
+
+    if ($isRedeemed) {
+      return redirect()->route('congrats');
+    }
+
+    $todayRedeemedCount = \App\Models\UserGift::whereDate('redeemed_at', \Carbon\Carbon::today())
+      ->where('is_redeemed', true)
+      ->count();
+    if ($todayRedeemedCount >= $this->getDailyGiftLimit()) {
+      return redirect()->route('dashboard');
+    }
 
     return view("giftSelection", compact("isRedeemed"));
   }
@@ -1007,12 +1110,12 @@ class StationController extends Controller
         ->lockForUpdate()
         ->count();
 
-      $dailyLimit = 300;
+      $dailyLimit = $this->getDailyGiftLimit();
       if ($todayRedeemedCount >= $dailyLimit || ($gift && $gift->stock_level <= 0)) {
         return response()->json([
           'success' => false,
           'quota_full' => true,
-          'message' => "Today's daily allocation of 300 gifts has been fully redeemed. Please try again tomorrow!",
+          'message' => "Today's daily allocation of {$dailyLimit} gifts has been fully redeemed. Please try again tomorrow!",
         ], 200);
       }
 

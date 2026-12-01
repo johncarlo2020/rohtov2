@@ -188,7 +188,7 @@
     }
 </style>
 
-<div id="stationPage" class="station-page main-content main-background with-scroll px-0">
+<div id="stationPage" class="station-page main-content main-background with-scroll px-0 pt-0">
     <!-- Modal 1: Station Unlocked / Status Modal -->
     <div class="modal fade custom-modal" id="scanCompleteModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 360px;">
@@ -205,12 +205,12 @@
                         </div>
                     </div>
 
-                    <h4 id="modalTitle" class="fw-bold mb-2 message station_name" style="font-size: 1.25rem; color: #1E0B2B;">
-                        🎉 Station Unlocked! ❄️
+                    <h4 id="modalTitle" class="fw-bold mb-2 message station_name" style="font-size: 1.25rem; color: #1E0B2B !important;">
+                        Station Unlocked!
                     </h4>
 
-                    <p id="modalBody" class="status-text mb-4 text-secondary small" style="font-size: 0.88rem; line-height: 1.55;">
-                        Great job! You've successfully checked in and logged this location on your map. Keep exploring—more frozen treasures await! 🎁
+                    <p id="modalBody" class="status-text mb-4 small" style="font-size: 0.88rem; line-height: 1.55; color: #555555 !important;">
+                        Great job! You've successfully checked in and logged this location on your map. Keep exploring—more frozen treasures await!
                     </p>
 
                     <a href="{{ route('dashboard') }}" id="routeBtn" class="rwg-btn-gold text-decoration-none d-inline-block w-100 py-3">
@@ -279,11 +279,11 @@
         </div>
     </div>
 
-    <div id="mainContainer" class="w-100" style="max-width: 480px; margin: 0 auto;">
+    <div id="mainContainer" class="w-100 position-relative" style="max-width: 480px; margin: 0 auto;">
         <!-- Top Bar: Back, Brand, Menu -->
-        <div class="d-flex align-items-center justify-content-between w-100 mb-3 pt-2 px-3">
-            <a href="{{ route('dashboard') }}" class="text-white text-decoration-none p-2" aria-label="Back to Map">
-                <i class="fa-solid fa-chevron-left fs-4"></i>
+        <div class="d-flex align-items-center justify-content-between w-100 mb-3 px-3" style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.85rem);">
+            <a href="{{ (int) $station->id === 7 ? route('station.giftselection') : route('dashboard') }}" class="rwg-circle-btn" aria-label="Back">
+                <i class="fa-solid fa-chevron-left fs-5"></i>
             </a>
             <div class="flex-grow-1 text-center">
                 @include('components.branding')
@@ -324,40 +324,39 @@
         </div>
 
         @php
-            $stationLabels = [
-                1 => 'Madison Square 麦迪逊广场 (户外, 云星剧场旁)',
-                2 => 'Arena of Stars 云星剧场',
-                3 => 'Genting SkyWorlds Theme Park (Studio Plaza) 云顶天际世界主题乐园 (演播广场)',
-                4 => 'Kimhua Atrium 金华中庭',
-                5 => 'Pavilion Hall (Near Skytropolis Indoor Theme Park) 展馆大厅 (近天城室内主题乐园)',
-                6 => "SkyAvenue (Near Level 1 Swensen's) 云天大道 (近1楼 Swensen's)",
-            ];
-            $displayLabel = $stationLabels[$station->id] ?? $station->description ?? $station->name;
-            $stationImg = file_exists(public_path('images/rwg/RWG_Station ' . $station->id . '_2x.webp'))
-                ? asset('images/rwg/RWG_Station ' . $station->id . '_2x.webp')
-                : asset('images/station/ST' . $station->id . '.webp');
+            $isGiftStation = (int) $station->id === 7;
+            $stationImg = $isGiftStation
+                ? asset('images/rwg/RWG_Gift_Box.webp')
+                : (file_exists(public_path('images/rwg/RWG_Station ' . $station->id . '_2x.webp'))
+                    ? asset('images/rwg/RWG_Station ' . $station->id . '_2x.webp')
+                    : asset('images/station/ST' . $station->id . '.webp'));
         @endphp
 
         <!-- Main Content -->
         <div id="mainContent" class="px-3">
             <div class="w-100 text-center">
                 <!-- Station photo with translucent bottom caption -->
-                <div class="position-relative overflow-hidden rounded-4 shadow-lg mx-auto" style="max-width: 380px; width: 100%;">
-                    <img class="station-image w-100 d-block" style="height: 220px; object-fit: cover;"
+                <div class="position-relative overflow-hidden rounded-4 shadow-lg mx-auto mt-4" style="max-width: 380px; width: 100%; {{ $isGiftStation ? 'background: #ffffff;' : '' }}">
+                    <img class="station-image w-100 d-block" style="height: 250px; object-fit: {{ $isGiftStation ? 'contain; padding: 1.5rem 1.5rem 3rem;' : 'cover;' }}"
                          src="{{ $stationImg }}"
                          alt="{{ $station->name }}"
                          fetchpriority="high"
                          decoding="async">
-                    <div class="position-absolute bottom-0 start-0 end-0 px-3 py-2 text-center"
-                         style="background: rgba(45, 20, 65, 0.78); backdrop-filter: blur(4px);">
-                        <span class="text-white fw-bold small" style="letter-spacing: 0.3px; font-size: 0.82rem;">
-                            {{ $displayLabel }}
-                        </span>
+                    <div class="position-absolute bottom-0 start-0 end-0 px-2 py-2 text-center"
+                         style="background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(8px);">
+                        <div class="fw-bold text-nowrap overflow-hidden text-truncate" style="color: #000000; font-size: clamp(0.66rem, 3.1vw, 0.78rem); line-height: 1.25;">
+                            {{ $station->name }}
+                        </div>
+                        @if(!empty($station->description))
+                            <div class="text-nowrap overflow-hidden text-truncate" style="color: #111111; font-size: clamp(0.62rem, 2.9vw, 0.74rem); line-height: 1.3;">
+                                {{ $station->description }}
+                            </div>
+                        @endif
                     </div>
                 </div>
 
                 <!-- Text below image -->
-                <p class="text-white text-center fw-bold mt-4 mb-0" style="font-size: 1.05rem; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">
+                <p class="text-center fw-bold mt-4 mb-0" style="font-size: 1.05rem; color: #000000;">
                     Proceed to hunt the QR code.
                 </p>
             </div>
@@ -438,7 +437,6 @@
 
 @push('scripts')
 <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
 <script>
     window.stationConfig = {
         urls: {

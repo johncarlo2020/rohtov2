@@ -23,9 +23,22 @@ class ProfileUpdateRequest extends FormRequest
 
         // Member ID is editable ONLY IF the user does not already have a GRC Member ID
         if (empty($this->user()->grc_id)) {
-            $rules['grc_id'] = ['nullable', 'string', 'max:50'];
+            $rules['grc_id'] = [
+                'nullable',
+                'string',
+                'regex:/^\d{8,10}$/',
+                Rule::unique('users', 'grc_id')->ignore($this->user()->id),
+            ];
         }
 
         return $rules;
+    }
+
+    public function messages(): array
+    {
+        return [
+            'grc_id.regex' => 'GRC Member ID must be 8 to 10 digits only.',
+            'grc_id.unique' => 'This GRC Member ID is already registered.',
+        ];
     }
 }

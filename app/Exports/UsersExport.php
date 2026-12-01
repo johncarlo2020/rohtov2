@@ -23,11 +23,8 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSiz
     {
         $this->query = $query->with([
             'stationUser',
-            'developers.projects',
-            'userGift.gift',
         ]);
         $this->stations = Station::pluck('name', 'id');
-        $this->developers = Developer::pluck('name', 'id');
     }
 
     public function query()
@@ -41,17 +38,18 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSiz
             'ID',
             'Fullname',
             'Email',
-            'Preferred Location',
-            'Property Budget',
-            'Marketing',
+            'Phone',
+            'Date of Birth',
+            'GRC ID',
+            'Below 18',
+            'PDPS',
+            'Biometric Consent',
+            'Loyalty T&C',
+            'Guardian Consent',
             'Registration Timestamp',
         ];
 
         foreach ($this->stations as $name) {
-            $headers[] = strtoupper($name);
-        }
-
-        foreach ($this->developers as $name) {
             $headers[] = strtoupper($name);
         }
 
@@ -61,42 +59,28 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSiz
     public function map($user): array
     {
         $this->rowNumber++;
-
-        $locations = $user->developers
-            ->map(fn($d) => optional($d->projects->first())->address)
-            ->filter()
-            ->unique()
-            ->implode(', ');
+        $below18 = $user->isUnder18();
+        $termsAccepted = !empty($user->terms_accepted_at) ? 'Yes' : 'No';
+        $guardianConsent = $below18 ? ($user->guardian_consent ? 'Yes' : 'No') : 'N/A';
 
         $row = [
             $this->rowNumber,
             $user->fname,
             $user->email,
-            $locations ?: '-',
-            $user->property_budget ?? '-',
-            $user->marketing ?? '-',
+            $user->number ?? '-',
+            $user->dob ? Carbon::parse($user->dob)->format('d M Y') : '-',
+            $user->grc_id ?? '-',
+            $below18 ? 'Yes' : 'No',
+            $termsAccepted,
+            $termsAccepted,
+            $termsAccepted,
+            $guardianConsent,
             Carbon::parse($user->created_at)->toDayDateTimeString(),
         ];
 
         $userStationIds = $user->stationUser->pluck('station_id')->all();
         foreach ($this->stations as $sId => $sName) {
-            $hasStation = in_array($sId, $userStationIds);
-            if ($sId == 1) {
-                $val = $hasStation ? 'Yes' : 'No';
-                if ($user->is_early_bird && $user->source_of_channel) {
-                    $val .= " (Channel: {$user->source_of_channel})";
-                }
-            } elseif ($sId == 3 && $hasStation) {
-                $val = $user->userGift?->gift?->name ?? 'No Gift';
-            } else {
-                $val = $hasStation ? 'Yes' : 'No';
-            }
-            $row[] = $val;
-        }
-
-        $userDevIds = $user->developers->pluck('id')->all();
-        foreach ($this->developers as $dId => $dName) {
-            $row[] = in_array($dId, $userDevIds) ? 'Yes' : 'No';
+            $row[] = in_array($sId, $userStationIds) ? 'Yes' : 'No';
         }
 
         return $row;

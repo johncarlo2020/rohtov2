@@ -88,17 +88,14 @@ class WinterWonderlandTreasureHuntTest extends TestCase
 
         $this->assertTrue($under18User->isUnder18());
 
-        // Visiting welcome as an under-18 user shows the modal
+        // Age verification modal only appears on registration, not on welcome or dashboard
         $response = $this->actingAs($under18User)->get('/');
         $response->assertStatus(200);
-        $response->assertSee('Age Verification:');
-        $response->assertSee('As you are under 18, please ensure you are accessing this website under the supervision of a parent or legal guardian.');
-        $response->assertSee('I am under guidance');
+        $response->assertDontSee('Age Verification:');
 
-        // Visiting dashboard as an under-18 user shows the modal
         $dashResponse = $this->actingAs($under18User)->get('/dashboard?start=1');
         $dashResponse->assertStatus(200);
-        $dashResponse->assertSee('Age Verification:');
+        $dashResponse->assertDontSee('Age Verification:');
     }
 
     public function test_participant_can_register_and_is_redirected_to_instructions_first(): void
@@ -108,7 +105,7 @@ class WinterWonderlandTreasureHuntTest extends TestCase
             'email' => 'elena@rwgenting.test',
             'dob' => '1996-12-05',
             'number' => '+60112345678',
-            'grc_id' => 'GRC998877',
+            'grc_id' => '12345678',
             'terms_conditions' => '1',
             'privacy_policy' => '1',
         ]);
@@ -118,7 +115,7 @@ class WinterWonderlandTreasureHuntTest extends TestCase
 
         $user = User::where('email', 'elena@rwgenting.test')->first();
         $this->assertNotNull($user);
-        $this->assertEquals('GRC998877', $user->grc_id);
+        $this->assertEquals('12345678', $user->grc_id);
         $this->assertFalse((bool)$user->guardian_consent);
 
         // First-time visit to /dashboard without starting redirects to /instructions
@@ -402,12 +399,102 @@ class WinterWonderlandTreasureHuntTest extends TestCase
         $this->actingAs($user);
         $response = $this->patch(route('profile.update'), [
             'fname' => 'No GRC User',
-            'grc_id' => 'NEW-GRC-9999',
+            'grc_id' => '87654321',
         ]);
 
         $response->assertRedirect(route('profile.edit'));
         $user->refresh();
-        $this->assertSame('NEW-GRC-9999', $user->grc_id);
+        $this->assertSame('87654321', $user->grc_id);
+    }
+
+    public function test_grc_id_requires_8_to_10_digits_and_is_unique(): void
+    {
+        $existing = User::create([
+            'fname' => 'First GRC',
+            'email' => 'firstgrc@rwgenting.test',
+            'dob' => '1990-05-05',
+            'grc_id' => '9988776655',
+            'password' => bcrypt('password'),
+        ]);
+        $existing->assignRole('client');
+
+        // Too short (7 digits), too long (11 digits), non-digits, and duplicate all fail on registration
+        foreach (['1234567', '12345678901', 'GRC12345', '9988776655'] as $badGrc) {
+            $res = $this->post('/register', [
+                'fname' => 'Bad GRC',
+                'email' => 'badgrc_' . md5($badGrc) . '@rwgenting.test',
+                'dob' => '1995-01-01',
+                'grc_id' => $badGrc,
+                'terms_conditions' => '1',
+                'privacy_policy' => '1',
+            ]);
+            $res->assertSessionHasErrors('grc_id');
+        }
+
+        // Profile update also enforces 8-10 digits and uniqueness
+        $other = User::create([
+            'fname' => 'Second User',
+            'email' => 'second@rwgenting.test',
+            'dob' => '1991-06-06',
+            'grc_id' => null,
+            'password' => bcrypt('password'),
+        ]);
+        $other->assignRole('client');
+
+        $this->actingAs($other)
+            ->patch(route('profile.update'), ['fname' => 'Second User', 'grc_id' => '9988776655'])
+            ->assertSessionHasErrors('grc_id');
+
+        $this->actingAs($other)
+            ->patch(route('profile.update'), ['fname' => 'Second User', 'grc_id' => '9988776654'])
+            ->assertRedirect(route('profile.edit'));
+
+        $this->assertSame('9988776654', $other->fresh()->grc_id);
+    }
+
+    public function test_gift_redemption_flow_renders_instructions_scan_and_thank_you(): void
+    {
+        Station::updateOrCreate(['id' => 7], ['name' => 'Gift Redemption', 'description' => null]);
+
+        $user = User::create([
+            'fname' => 'Gift Flow User',
+            'email' => 'giftflow@rwgenting.test',
+            'dob' => '1994-04-04',
+            'password' => bcrypt('password'),
+        ]);
+        $user->assignRole('client');
+
+        foreach (range(1, 6) as $sid) {
+            StationUser::create(['user_id' => $user->id, 'station_id' => $sid, 'time_spent' => '0']);
+        }
+
+        $this->actingAs($user);
+
+        $this->get(route('station.giftselection'))
+            ->assertStatus(200)
+            ->assertSee('How to Redeem Your')
+            ->assertSee('#gentingwinterwonderland2026')
+            ->assertSee(route('station', 7), false);
+
+        $this->get(route('station', 7))
+            ->assertStatus(200)
+            ->assertSee('Gift Redemption')
+            ->assertSee('Proceed to hunt the QR code.');
+
+        $this->postJson(route('process_qr_code'), [
+            'station' => 7,
+            'qrCodeMessage' => 'RWG_STATION_7',
+        ])->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'type' => 'gift',
+                'redirect_url' => route('congrats'),
+            ]);
+
+        $this->get(route('congrats'))
+            ->assertStatus(200)
+            ->assertSee('Thank You')
+            ->assertSee('COMPLETE');
     }
 
     public function test_user_with_existing_grc_id_cannot_change_grc_id(): void
@@ -461,15 +548,10 @@ class WinterWonderlandTreasureHuntTest extends TestCase
             ->get(route('profile.edit'));
         $pageResponse->assertStatus(200);
         $pageResponse->assertSee('Account Updated Successfully!');
-        $pageResponse->assertSee('For your security, you need to sign in again.');
+        $pageResponse->assertSee('Your profile details have been updated.');
+        $pageResponse->assertDontSee('Please click the verification link');
+        $pageResponse->assertSee('href="' . route('dashboard') . '"', false);
         $pageResponse->assertSee('GOT IT');
-
-        // Submitting logout with redirect parameter
-        $logoutResponse = $this->post(route('logout'), [
-            'redirect' => route('login'),
-        ]);
-        $logoutResponse->assertRedirect(route('login'));
-        $this->assertGuest();
     }
 
     public function test_faq_page_renders_with_accordion_categories(): void

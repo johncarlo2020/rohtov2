@@ -8,7 +8,7 @@
             <div class="flex-grow-1 text-center">
                 @include('components.branding')
             </div>
-            <div style="width: 48px; flex-shrink: 0;"></div>
+            <div style="width: 42px; flex-shrink: 0;"></div>
         </div>
 
         <!-- Page Title -->

@@ -109,6 +109,18 @@ class User extends Authenticatable
         return $this->hasOne(UserGift::class);
     }
 
+    /**
+     * Completed station IDs for admin reporting, including Station 7 when gift is redeemed.
+     */
+    public function completedAdminStationIds(): array
+    {
+        $ids = $this->stationUser ? $this->stationUser->pluck('station_id')->all() : [];
+        if ($this->userGift?->is_redeemed && !in_array(7, $ids)) {
+            $ids[] = 7;
+        }
+        return $ids;
+    }
+
     public function developers()
     {
         return $this->belongsToMany(Developer::class)

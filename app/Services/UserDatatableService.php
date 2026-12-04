@@ -127,6 +127,7 @@ class UserDatatableService
         $query = $this->filteredQuery($request)
             ->with([
                 'stationUser',
+                'userGift',
                 'roles',
             ]);
 
@@ -189,7 +190,7 @@ class UserDatatableService
      */
     protected function formatRow(User $user, int $iteration, $stations, $developers): array
     {
-        $userStationIds = $user->stationUser ? $user->stationUser->pluck('station_id')->all() : [];
+        $userStationIds = $user->completedAdminStationIds();
         $stationCols = [];
 
         foreach ($stations as $sId => $sName) {
@@ -291,7 +292,7 @@ class UserDatatableService
             fputcsv($handle, $headers);
 
             $iteration = 1;
-            $query->with('stationUser')->chunk(500, function ($users) use ($handle, $stations, &$iteration) {
+            $query->with(['stationUser', 'userGift'])->chunk(500, function ($users) use ($handle, $stations, &$iteration) {
                 foreach ($users as $user) {
                     $below18 = $user->isUnder18();
                     $termsAccepted = !empty($user->terms_accepted_at) ? 'Yes' : 'No';
@@ -312,7 +313,7 @@ class UserDatatableService
                         Carbon::parse($user->created_at)->toDayDateTimeString(),
                     ];
 
-                    $userStationIds = $user->stationUser->pluck('station_id')->all();
+                    $userStationIds = $user->completedAdminStationIds();
                     foreach ($stations as $sId => $sName) {
                         $row[] = in_array($sId, $userStationIds) ? 'Yes' : 'No';
                     }

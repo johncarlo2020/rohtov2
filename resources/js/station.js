@@ -253,11 +253,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const html5QrCode = new Html5Qrcode("reader");
             window.currentHtml5QrCode = html5QrCode;
+            let scanSubmitted = false;
 
             html5QrCode.start(
                 { facingMode: "environment" },
                 { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1.0 },
                 (qrCodeMessage) => {
+                    if (scanSubmitted) {
+                        return;
+                    }
+                    scanSubmitted = true;
                     sendMessage(qrCodeMessage);
                     try { html5QrCode.stop(); } catch (e) {}
                 },
@@ -266,7 +271,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             ).catch((err) => {
                 console.log(`Unable to start scanning, error: ${err}`);
-                $('#cantScanModal').modal('show');
             });
     });
 

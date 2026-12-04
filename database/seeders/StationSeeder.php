@@ -9,6 +9,7 @@ use Spatie\Permission\Models\Role;
 use App\Models\User;
 use App\Models\AppointmentDate;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class StationSeeder extends Seeder
@@ -52,7 +53,10 @@ class StationSeeder extends Seeder
         ];
 
         foreach ($stations as $id => $data) {
-            Station::updateOrCreate(['id' => $id], $data);
+            DB::table('stations')->updateOrInsert(
+                ['id' => $id],
+                array_merge($data, ['created_at' => now(), 'updated_at' => now()])
+            );
         }
 
         Role::firstOrCreate(['name' => 'client']);

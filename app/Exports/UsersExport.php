@@ -23,6 +23,7 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSiz
     {
         $this->query = $query->with([
             'stationUser',
+            'userGift',
         ]);
         $this->stations = Station::pluck('name', 'id');
     }
@@ -78,7 +79,7 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSiz
             Carbon::parse($user->created_at)->toDayDateTimeString(),
         ];
 
-        $userStationIds = $user->stationUser->pluck('station_id')->all();
+        $userStationIds = $user->completedAdminStationIds();
         foreach ($this->stations as $sId => $sName) {
             $row[] = in_array($sId, $userStationIds) ? 'Yes' : 'No';
         }

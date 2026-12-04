@@ -33,8 +33,25 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class StationController extends Controller
 {
-  public function index(Station $station)
+  protected function findOrSeedGiftStation(int $stationId): ?Station
   {
+    $station = Station::find($stationId);
+    if (!$station && $stationId === 7) {
+      DB::table('stations')->insertOrIgnore([
+        'id' => 7,
+        'name' => 'Gift Redemption',
+        'description' => null,
+        'created_at' => now(),
+        'updated_at' => now(),
+      ]);
+      $station = Station::find(7);
+    }
+    return $station;
+  }
+
+  public function index($station)
+  {
+    $station = $this->findOrSeedGiftStation((int) $station) ?? abort(404);
     $authUser = auth()->user();
     $alreadyRedeemed = $authUser
       ? UserGift::where('user_id', $authUser->id)->where('is_redeemed', true)->exists()
@@ -164,7 +181,7 @@ class StationController extends Controller
       return redirect()->route('instructions');
     }
 
-    $stations = Station::orderBy('id')->get();
+    $stations = Station::where('id', '<=', 6)->orderBy('id')->get();
 
     // Mark completion status for each station
     $completedStationIds = $user->stationUser->pluck("station_id")->toArray();
@@ -270,8 +287,8 @@ class StationController extends Controller
     $qrCodeMessage = trim((string) $request->qrCodeMessage);
     $station_id = (int) $request->station;
 
-    // Validate station exists
-    $station = Station::find($station_id);
+    // Validate station exists (auto-seed Station 7 Gift Redemption if missing)
+    $station = $this->findOrSeedGiftStation($station_id);
     if (!$station) {
       return response()->json([
         "status" => "error",
@@ -279,13 +296,19 @@ class StationController extends Controller
       ], 404);
     }
 
-    // Token validation:
-    // QR can be: full URL matching this station (e.g. /station/1), "RWG_STATION_1", "station/1", "1", or token matching the station.
-    $isValidToken = str_contains($qrCodeMessage, "station/{$station_id}")
-      || str_contains($qrCodeMessage, "station={$station_id}")
-      || str_contains($qrCodeMessage, "STATION_{$station_id}")
-      || str_contains($qrCodeMessage, "ST{$station_id}")
-      || $qrCodeMessage === (string) $station_id;
+    // Token validation (case-insensitive):
+    // QR can be: full URL matching this station (e.g. /station/1), "RWG_STATION_1", "station/1", "ST1", "1",
+    // or for Station 7 (Gift Redemption): any gift/redeem QR token/URL.
+    $isValidToken = stripos($qrCodeMessage, "station/{$station_id}") !== false
+      || stripos($qrCodeMessage, "station={$station_id}") !== false
+      || stripos($qrCodeMessage, "STATION_{$station_id}") !== false
+      || stripos($qrCodeMessage, "ST{$station_id}") !== false
+      || $qrCodeMessage === (string) $station_id
+      || ($station_id === 7 && (
+        stripos($qrCodeMessage, 'gift') !== false
+        || stripos($qrCodeMessage, 'redeem') !== false
+        || stripos($qrCodeMessage, 'station 7') !== false
+      ));
 
     if (!$isValidToken) {
       return response()->json([
@@ -392,7 +415,7 @@ class StationController extends Controller
     $today = Carbon::today();
     $startDate = Carbon::create(2025, 11, 17);
 
-    $data["users"] = User::with("stationUser")
+    $data["users"] = User::with(["stationUser", "userGift"])
       ->orderBy("id", "desc")
       ->whereDoesntHave("roles", function ($q) {
         $q->where("name", "admin");
@@ -448,7 +471,7 @@ class StationController extends Controller
         $q->where("name", "admin");
       })
       ->whereDate("created_at", ">=", $startDate->toDateString())
-      ->has("stationUser", ">=", 3)
+      ->has("stationUser", ">=", 6)
       ->count();
     // dd($usersWithSixStationUsers);
     $data["completedUsers"] = $usersWithSixStationUsers;
@@ -524,8 +547,8 @@ class StationController extends Controller
     $count = 0;
 
     foreach ($data["users"] as $user) {
-      $userStations = $user->stationUser->pluck("station_id")->toArray() ?? [];
-      $numStations = count($userStations);
+      $userStations = $user->completedAdminStationIds();
+      $numStations = $user->stationUser->count();
 
       $user->stations = $stations->map(function ($name, $id) use (
         $userStations,
@@ -544,7 +567,7 @@ class StationController extends Controller
 
     $stationCounts = collect($data['users'])
     ->flatMap(function ($user) {
-        return $user->stationUser->pluck('station_id');
+        return $user->completedAdminStationIds();
     })
     ->countBy();
 
@@ -706,8 +729,9 @@ class StationController extends Controller
     $totalMinutes = $total / 60;
     $totalMinutes = number_format($totalMinutes, 2);
 
-    $userStations = $user->stationUser->pluck("station_id")->toArray();
-    $numStations = count($userStations);
+    $user->load(['stationUser', 'userGift']);
+    $userStations = $user->completedAdminStationIds();
+    $numStations = $user->stationUser->count();
 
     $user->stations = $stations->map(function ($name, $id) use (
       $userStations,
@@ -1111,7 +1135,7 @@ class StationController extends Controller
         ->count();
 
       $dailyLimit = $this->getDailyGiftLimit();
-      if ($todayRedeemedCount >= $dailyLimit || ($gift && $gift->stock_level <= 0)) {
+      if ($todayRedeemedCount >= $dailyLimit) {
         return response()->json([
           'success' => false,
           'quota_full' => true,
@@ -1119,7 +1143,7 @@ class StationController extends Controller
         ], 200);
       }
 
-      if ($gift) {
+      if ($gift && $gift->stock_level > 0) {
         $gift->decrement('stock_level');
       }
 

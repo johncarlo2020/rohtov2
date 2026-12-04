@@ -191,8 +191,8 @@
 <div id="stationPage" class="station-page main-content main-background with-scroll px-0 pt-0">
     <!-- Modal 1: Station Unlocked / Status Modal -->
     <div class="modal fade custom-modal" id="scanCompleteModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-        <div class="modal-dialog modal-dialog-centered" style="max-width: 360px;">
-            <div class="modal-content rounded-4 border-0 p-4 shadow-lg text-center" style="background: #ffffff; color: #1E0B2B;">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 360px; width: 90%; margin-left: auto !important; margin-right: auto !important;">
+            <div class="modal-content rounded-4 border-0 p-4 shadow-lg text-center" style="background: #ffffff; color: #1E0B2B; margin: 0 auto !important;">
                 <div class="modal-body p-0">
                     <div class="mb-3 d-flex justify-content-center">
                         <div id="modalIconSuccess" class="rounded-circle d-flex align-items-center justify-content-center"
@@ -223,7 +223,7 @@
 
     <!-- Modal 2: Can't Scan QR Code / Camera Troubleshooting Guide -->
     <div class="modal fade" id="cantScanModal" tabindex="-1" aria-labelledby="cantScanModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" style="max-width: 380px; margin: 1.5rem auto;">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 380px; width: 90%; margin: 1.5rem auto !important;">
             <div class="modal-content border-0 shadow-lg text-white"
                  style="background: rgba(14, 5, 26, 0.94); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.18) !important; border-radius: 24px; padding: 1.75rem 1.4rem;">
                 <div class="modal-body p-0">

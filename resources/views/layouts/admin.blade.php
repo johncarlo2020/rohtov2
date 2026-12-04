@@ -19,7 +19,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <link rel="apple-touch-icon" sizes="76x76" href="{{ asset('assets/img/apple-icon.png') }}" />
-    <link rel="icon" type="image/png" href="images/logo.svg" />
+    <link rel="icon" type="image/webp" href="{{ asset('images/rwg/RWG RED_LOGO_2x.webp') }}" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <meta name="mobile-web-app-capable" content="yes">
     <title>{{ config('app.name', 'Loading ...') }}</title>
@@ -55,8 +55,8 @@
         <div class="sidenav-header border-bottom rounded-0 main-background ">
             {{-- <i class="fas fa-times cursor-pointer text-secondary opacity-5 position-absolute end-0 top-0 d-none d-xl-none"
                 aria-hidden="true" id="iconSidenav"></i> --}}
-            <a class="navbar-brand m-0 d-flex w-100 justify-content-center align-items-center" href="" target="_blank">
-                <img src="{{ asset('images/brand/logo.webp') }}" class="navbar-brand-img h-100" alt="main_logo" />
+            <a class="navbar-brand m-0 d-flex w-100 justify-content-center align-items-center" href="{{ route('admin') }}">
+                <img src="{{ asset('images/rwg/RWG RED_LOGO_2x.webp') }}" class="navbar-brand-img h-100" alt="Resorts World Genting" />
             </a>
         </div>
         <hr class="horizontal dark mt-0" />

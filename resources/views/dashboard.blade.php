@@ -71,8 +71,8 @@
             right: 1.25rem;
             top: calc(env(safe-area-inset-top, 0px) + 0.85rem);
             z-index: 60;
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.55);
             backdrop-filter: blur(8px);

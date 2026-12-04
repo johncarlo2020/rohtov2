@@ -454,8 +454,6 @@ class WinterWonderlandTreasureHuntTest extends TestCase
 
     public function test_gift_redemption_flow_renders_instructions_scan_and_thank_you(): void
     {
-        Station::updateOrCreate(['id' => 7], ['name' => 'Gift Redemption', 'description' => null]);
-
         $user = User::create([
             'fname' => 'Gift Flow User',
             'email' => 'giftflow@rwgenting.test',
@@ -483,7 +481,12 @@ class WinterWonderlandTreasureHuntTest extends TestCase
 
         $this->postJson(route('process_qr_code'), [
             'station' => 7,
-            'qrCodeMessage' => 'RWG_STATION_7',
+            'qrCodeMessage' => 'INVALID_QR',
+        ])->assertStatus(400);
+
+        $this->postJson(route('process_qr_code'), [
+            'station' => 7,
+            'qrCodeMessage' => 'RWG_GIFT',
         ])->assertStatus(200)
             ->assertJson([
                 'status' => 'success',
@@ -594,6 +597,55 @@ class WinterWonderlandTreasureHuntTest extends TestCase
         $dashResponse->assertSee('giftLockedModal');
         $dashResponse->assertSee('Gift Redemption Locked');
         $dashResponse->assertSee('Complete all 6 stations to unlock Gift Redemption!');
+    }
+
+    public function test_admin_dashboard_and_users_table_reflect_gift_redemption(): void
+    {
+        \Illuminate\Support\Facades\DB::table('stations')->updateOrInsert(
+            ['id' => 7],
+            ['name' => 'Gift Redemption', 'description' => null, 'created_at' => now(), 'updated_at' => now()]
+        );
+
+        $admin = User::create([
+            'fname' => 'Admin Reviewer',
+            'email' => 'admin_reviewer@rwgenting.test',
+            'password' => bcrypt('password'),
+        ]);
+        $admin->assignRole('admin');
+
+        $player = User::create([
+            'fname' => 'GiftWinnerUnique',
+            'email' => 'giftwinner@rwgenting.test',
+            'dob' => '1993-03-03',
+            'password' => bcrypt('password'),
+        ]);
+        $player->assignRole('client');
+
+        foreach (range(1, 6) as $sid) {
+            StationUser::create(['user_id' => $player->id, 'station_id' => $sid, 'time_spent' => '10']);
+        }
+        UserGift::create([
+            'user_id' => $player->id,
+            'gift_id' => 1,
+            'is_redeemed' => true,
+            'redeemed_at' => now(),
+        ]);
+
+        $this->actingAs($admin);
+
+        // Users datatable should mark Station 7 (Gift Redemption) as Yes
+        $dtRes = $this->getJson(route('users', ['draw' => 1, 'search' => ['value' => 'GiftWinnerUnique']]));
+        $dtRes->assertStatus(200);
+        $row = $dtRes->json('data.0');
+        $this->assertNotNull($row);
+        // Column before Action (last) is Station 7 (Gift Redemption)
+        $this->assertStringContainsString('Yes', $row[count($row) - 2]);
+
+        // Admin dashboard should count Station 7 completion
+        $adminRes = $this->get(route('admin'));
+        $adminRes->assertStatus(200);
+        $adminRes->assertSee('GIFT REDEMPTION');
+        $this->assertContains(7, $player->fresh()->completedAdminStationIds());
     }
 }
 

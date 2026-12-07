@@ -570,9 +570,28 @@ class StationController extends Controller
     })
     ->countBy();
 
+    $todayStationCounts = collect($data['users'])
+    ->flatMap(function ($user) {
+        $ids = $user->stationUser
+            ->filter(fn($su) => $su->created_at && $su->created_at->isToday())
+            ->pluck('station_id')
+            ->map(fn($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($user->userGift && $user->userGift->is_redeemed && $user->userGift->redeemed_at?->isToday()) {
+            $ids[] = 7;
+        }
+
+        return array_values(array_unique($ids));
+    })
+    ->countBy();
+
     $data["stations"] = $stations->map(function ($name, $id) use (
       $averageTimespentByStation,
-      $stationCounts
+      $stationCounts,
+      $todayStationCounts
     ) {
       return [
         "name" => $name,
@@ -581,7 +600,8 @@ class StationController extends Controller
           2
         ),
         "id" => $id,
-         "total_users" => $stationCounts->get($id, 0),
+        "total_users" => $stationCounts->get($id, 0),
+        "today_users" => $todayStationCounts->get($id, 0),
       ];
     });
 

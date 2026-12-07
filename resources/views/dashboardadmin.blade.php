@@ -151,6 +151,7 @@
                             <div class="d-flex flex-column min-w-0">
                                 <h6 class="mb-1 text-sm">{!! strtoupper($station['name']) !!}</h6>
                                 <span class="text-xs font-weight-bold">
+                                    <span class="text-primary me-1">{{ $station['today_users'] ?? 0 }} Today</span> ·
                                     {{ $station['total_users'] }} {{ $station['total_users'] == 1 ? 'User' : 'Users' }} Completed
                                 </span>
                             </div>

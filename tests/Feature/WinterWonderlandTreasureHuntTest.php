@@ -645,6 +645,7 @@ class WinterWonderlandTreasureHuntTest extends TestCase
         $adminRes = $this->get(route('admin'));
         $adminRes->assertStatus(200);
         $adminRes->assertSee('GIFT REDEMPTION');
+        $adminRes->assertSee('1 Today');
         $this->assertContains(7, $player->fresh()->completedAdminStationIds());
     }
 

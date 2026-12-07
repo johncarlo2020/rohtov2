@@ -1,9 +1,9 @@
 @extends('layouts.admin')
 
 @section('content')
-    <div class="row pt-2">
-        <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
-            <div class="card">
+    <div class="row row-cols-1 row-cols-sm-3 g-3 pt-2">
+        <div class="col">
+            <div class="card h-100">
                 <div class="card-body p-3">
                     <div class="row">
                         <div class="col-8">
@@ -12,10 +12,6 @@
                                 <h5 class="font-weight-bolder">
                                     {{ $data['usersCount'] }}
                                 </h5>
-                                {{-- <p class="mb-0">
-                                <span class="text-success text-sm font-weight-bolder">+55%</span>
-                                since yesterday
-                            </p> --}}
                             </div>
                         </div>
                         <div class="col-4 text-end">
@@ -27,33 +23,8 @@
                 </div>
             </div>
         </div>
-        <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
-            <div class="card">
-                <div class="card-body p-3">
-                    <div class="row">
-                        <div class="col-8">
-                            <div class="numbers">
-                                <p class="text-sm mb-0 text-uppercase font-weight-bold">Today's Customer</p>
-                                <h5 class="font-weight-bolder">
-                                    {{ $data['userToday'] }}
-                                </h5>
-                                {{-- <p class="mb-0">
-                                <span class="text-success text-sm font-weight-bolder">+3%</span>
-                                since last week
-                            </p> --}}
-                            </div>
-                        </div>
-                        <div class="col-4 text-end">
-                            <div class="icon icon-shape bg-gradient-danger shadow-danger text-center rounded-circle">
-                                <i class="fa-solid fa-calendar-day text-lg opacity-10" aria-hidden="true"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
-            <div class="card">
+        <div class="col">
+            <div class="card h-100">
                 <div class="card-body p-3">
                     <div class="row">
                         <div class="col-8">
@@ -73,8 +44,8 @@
                 </div>
             </div>
         </div>
-        <div class="col-xl-3 col-sm-6">
-            <div class="card">
+        <div class="col">
+            <div class="card h-100">
                 <div class="card-body p-3">
                     <div class="row">
                         <div class="col-8">
@@ -88,6 +59,72 @@
                         <div class="col-4 text-end">
                             <div class="icon icon-shape bg-gradient-warning shadow-warning text-center rounded-circle">
                                 <i class="fa-solid fa-circle-check text-lg opacity-10" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-3 g-3 mt-1">
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body p-3">
+                    <div class="row">
+                        <div class="col-8">
+                            <div class="numbers">
+                                <p class="text-sm mb-0 text-uppercase font-weight-bold">Today's Customer</p>
+                                <h5 class="font-weight-bolder">
+                                    {{ $data['userToday'] }}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="col-4 text-end">
+                            <div class="icon icon-shape bg-gradient-danger shadow-danger text-center rounded-circle">
+                                <i class="fa-solid fa-calendar-day text-lg opacity-10" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body p-3">
+                    <div class="row">
+                        <div class="col-8">
+                            <div class="numbers">
+                                <p class="text-sm mb-0 text-uppercase font-weight-bold">Today's Completion Rate</p>
+                                <h5 class="font-weight-bolder">
+                                    {{ $data['dailyPercentage'] }}%
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="col-4 text-end">
+                            <div class="icon icon-shape bg-gradient-dark shadow-dark text-center rounded-circle">
+                                <i class="fa-solid fa-chart-line text-lg opacity-10" aria-hidden="true"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body p-3">
+                    <div class="row">
+                        <div class="col-8">
+                            <div class="numbers">
+                                <p class="text-sm mb-0 text-uppercase font-weight-bold">Customers Finished Today</p>
+                                <h5 class="font-weight-bolder">
+                                    {{ $data['completedToday'] }}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="col-4 text-end">
+                            <div class="icon icon-shape bg-gradient-info shadow-info text-center rounded-circle">
+                                <i class="fa-solid fa-flag-checkered text-lg opacity-10" aria-hidden="true"></i>
                             </div>
                         </div>
                     </div>
@@ -271,19 +308,24 @@
     <script>
         var labels = [];
         var data = [];
+        var completionData = [];
         var permissionName = "{{ $permission }}";
 
         var chart = @json($data['usersDaily']);
-        console.log(chart);
+        var completionChart = @json($data['dailyCompletions']);
+        var overviewDates = Array.from(new Set(
+            Object.keys(chart).concat(Object.keys(completionChart))
+        )).sort();
 
-        Object.keys(chart).forEach(function(date, index) {
+        overviewDates.forEach(function(date) {
             var dateObj = new Date(date);
             var formattedDate = dateObj.toLocaleDateString('en-US', {
                 month: 'long',
                 day: 'numeric'
             });
             labels.push(formattedDate);
-            data.push(chart[date]); // Push the count for the corresponding date
+            data.push(chart[date] || 0);
+            completionData.push(completionChart[date] || 0);
         });
 
         var registrationsPerHour = @json($data['registrationsPerHour']);
@@ -391,7 +433,7 @@
             },
             yAxis: {
                 title: {
-                    text: 'Registrations'
+                    text: 'Customers'
                 }
             },
             xAxis: {
@@ -408,6 +450,9 @@
             series: [{
                 name: 'Registration',
                 data: data
+            }, {
+                name: 'Completions',
+                data: completionData
             }],
             plotOptions: {
                 series: {

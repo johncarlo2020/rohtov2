@@ -647,6 +647,67 @@ class WinterWonderlandTreasureHuntTest extends TestCase
         $adminRes->assertSee('GIFT REDEMPTION');
         $this->assertContains(7, $player->fresh()->completedAdminStationIds());
     }
+
+    public function test_admin_daily_user_completion_counts_all_7_stations_by_day(): void
+    {
+        $yesterday = Carbon::yesterday();
+        $today = Carbon::today();
+
+        // User 1: completed all 7 stations yesterday
+        $u1 = User::create([
+            'fname' => 'Yesterday Finisher',
+            'email' => 'y_finisher@rwgenting.test',
+            'dob' => '1992-01-01',
+            'password' => bcrypt('password'),
+        ]);
+        $u1->assignRole('client');
+        foreach (range(1, 6) as $sid) {
+            StationUser::create(['user_id' => $u1->id, 'station_id' => $sid, 'time_spent' => '10']);
+        }
+        UserGift::create([
+            'user_id' => $u1->id,
+            'gift_id' => 1,
+            'is_redeemed' => true,
+            'redeemed_at' => $yesterday->copy()->addHours(14),
+        ]);
+
+        // User 2: completed all 7 stations today
+        $u2 = User::create([
+            'fname' => 'Today Finisher',
+            'email' => 't_finisher@rwgenting.test',
+            'dob' => '1993-02-02',
+            'password' => bcrypt('password'),
+        ]);
+        $u2->assignRole('client');
+        foreach (range(1, 6) as $sid) {
+            StationUser::create(['user_id' => $u2->id, 'station_id' => $sid, 'time_spent' => '10']);
+        }
+        UserGift::create([
+            'user_id' => $u2->id,
+            'gift_id' => 1,
+            'is_redeemed' => true,
+            'redeemed_at' => $today->copy()->addHours(10),
+        ]);
+
+        // User 3: completed only 6 stations (no Station 7) -> must NOT count as 7/7
+        $u3 = User::create([
+            'fname' => 'Six Only',
+            'email' => 'six_only@rwgenting.test',
+            'dob' => '1994-03-03',
+            'password' => bcrypt('password'),
+        ]);
+        $u3->assignRole('client');
+        foreach (range(1, 6) as $sid) {
+            StationUser::create(['user_id' => $u3->id, 'station_id' => $sid, 'time_spent' => '10']);
+        }
+
+        $metrics = app(\App\Services\UserDatatableService::class)->getCompletionMetrics();
+
+        $this->assertSame(2, $metrics['completedUsers']);
+        $this->assertSame(1, $metrics['completedToday']);
+        $this->assertSame(1, $metrics['dailyCompletions'][$yesterday->toDateString()] ?? 0);
+        $this->assertSame(1, $metrics['dailyCompletions'][$today->toDateString()] ?? 0);
+    }
 }
 
 

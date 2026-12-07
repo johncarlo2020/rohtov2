@@ -7,6 +7,7 @@ use App\Models\Developer;
 use App\Models\Station;
 use App\Models\StationUser;
 use App\Models\User;
+use App\Models\UserGift;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -75,6 +76,41 @@ class UserDatatableService
     }
 
     /**
+     * Get 7/7 station completion metrics (total, today, and daily breakdown).
+     */
+    public function getCompletionMetrics(?Carbon $startDate = null): array
+    {
+        $startDate = $startDate ?? $this->getStartDate();
+
+        $completedUsers = (clone $this->baseQuery())
+            ->whereHas('stationUser', fn($q) => $q->whereBetween('station_id', [1, 6]), '>=', 6)
+            ->whereHas('userGift', fn($q) => $q->where('is_redeemed', true))
+            ->count();
+
+        $dailyCompletions = UserGift::where('is_redeemed', true)
+            ->whereNotNull('redeemed_at')
+            ->whereDate('redeemed_at', '>=', $startDate->toDateString())
+            ->whereHas('user', function ($q) use ($startDate) {
+                $q->whereDate('created_at', '>=', $startDate->toDateString())
+                    ->whereDoesntHave('roles', fn($rq) => $rq->where('name', 'admin'));
+            })
+            ->selectRaw('DATE(redeemed_at) as date, COUNT(DISTINCT user_id) as count')
+            ->groupBy('date')
+            ->orderBy('date')
+            ->pluck('count', 'date')
+            ->map(fn($count) => (int) $count)
+            ->toArray();
+
+        $todayKey = Carbon::today()->toDateString();
+
+        return [
+            'completedUsers' => $completedUsers,
+            'completedToday' => $dailyCompletions[$todayKey] ?? 0,
+            'dailyCompletions' => $dailyCompletions,
+        ];
+    }
+
+    /**
      * Get summary metrics and station/developer meta for initial page load.
      */
     public function getViewData(): array
@@ -82,10 +118,14 @@ class UserDatatableService
         $today = Carbon::today();
         $total = $this->baseQuery()->count();
         $userToday = (clone $this->baseQuery())->whereDate('created_at', $today)->count();
-        $completedUsers = (clone $this->baseQuery())->has('stationUser', '>=', 6)->count();
+        $completionMetrics = $this->getCompletionMetrics();
+        $completedUsers = $completionMetrics['completedUsers'];
 
         $percentage = $total > 0
             ? number_format(($completedUsers / $total) * 100, 2)
+            : 0;
+        $dailyPercentage = $userToday > 0
+            ? number_format(($completionMetrics['completedToday'] / $userToday) * 100, 2)
             : 0;
 
         $averageTimespentByStation = StationUser::select(
@@ -103,7 +143,10 @@ class UserDatatableService
             'usersCount' => $total,
             'userToday' => $userToday,
             'completedUsers' => $completedUsers,
+            'completedToday' => $completionMetrics['completedToday'],
+            'dailyCompletions' => $completionMetrics['dailyCompletions'],
             'percentage' => $percentage,
+            'dailyPercentage' => $dailyPercentage,
             'developers' => $developers->map(fn($name) => ['name' => $name]),
             'stations' => $stations->map(function ($name, $id) use ($averageTimespentByStation) {
                 return [

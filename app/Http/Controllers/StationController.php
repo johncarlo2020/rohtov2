@@ -466,25 +466,24 @@ class StationController extends Controller
 
     //   dd($data['where']);
 
-    $usersWithSixStationUsers = User::with("stationUser")
-      ->whereDoesntHave("roles", function ($q) {
-        $q->where("name", "admin");
-      })
-      ->whereDate("created_at", ">=", $startDate->toDateString())
-      ->has("stationUser", ">=", 6)
-      ->count();
-    // dd($usersWithSixStationUsers);
-    $data["completedUsers"] = $usersWithSixStationUsers;
-    // dd($usersWithSixStationUsers);
+    $completionMetrics = app(UserDatatableService::class)->getCompletionMetrics($startDate);
+    $usersWithAllStations = $completionMetrics['completedUsers'];
+    $data["completedUsers"] = $usersWithAllStations;
+    $data["completedToday"] = $completionMetrics['completedToday'];
+    $data["dailyCompletions"] = $completionMetrics['dailyCompletions'];
 
     if ($data["usersCount"] > 0) {
       $data["percentage"] = number_format(
-        ($usersWithSixStationUsers / $data["usersCount"]) * 100,
+        ($usersWithAllStations / $data["usersCount"]) * 100,
         2
       );
     } else {
       $data["percentage"] = 0; // Avoid division by zero
     }
+
+    $data["dailyPercentage"] = $data["userToday"] > 0
+      ? number_format(($data["completedToday"] / $data["userToday"]) * 100, 2)
+      : 0;
     $userCounts = User::selectRaw("DATE(created_at) as date, COUNT(*) as count")
       ->whereDoesntHave("roles", function ($q) {
         $q->where("name", "admin");

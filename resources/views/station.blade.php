@@ -188,96 +188,97 @@
     }
 </style>
 
+<!-- Modal 1: Station Unlocked / Status Modal (outside .main-content z-index stacking context) -->
+<div class="modal fade custom-modal" id="scanCompleteModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 360px; width: 90%; margin-left: auto !important; margin-right: auto !important;">
+        <div class="modal-content rounded-4 border-0 p-4 shadow-lg text-center" style="background: #ffffff; color: #1E0B2B; margin: 0 auto !important;">
+            <div class="modal-body p-0">
+                <div class="mb-3 d-flex justify-content-center">
+                    <div id="modalIconSuccess" class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width: 58px; height: 58px; border: 3px solid #28a745; background: rgba(40, 167, 69, 0.08);">
+                        <i class="fa-solid fa-check text-success" style="font-size: 28px;"></i>
+                    </div>
+                    <div id="modalIconError" class="rounded-circle d-none align-items-center justify-content-center"
+                         style="width: 58px; height: 58px; border: 3px solid #dc3545; background: rgba(220, 53, 69, 0.08);">
+                        <i class="fa-solid fa-xmark text-danger" style="font-size: 28px;"></i>
+                    </div>
+                </div>
+
+                <h4 id="modalTitle" class="fw-bold mb-2 message station_name" style="font-size: 1.25rem; color: #1E0B2B !important;">
+                    Station Unlocked!
+                </h4>
+
+                <p id="modalBody" class="status-text mb-4 small" style="font-size: 0.88rem; line-height: 1.55; color: #555555 !important;">
+                    Great job! You've successfully checked in and logged this location on your map. Keep exploring—more frozen treasures await!
+                </p>
+
+                <a href="{{ route('dashboard') }}" id="routeBtn" class="rwg-btn-gold text-decoration-none d-inline-block w-100 py-3">
+                    VIEW MY MAP
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 2: Can't Scan QR Code / Camera Troubleshooting Guide -->
+<div class="modal fade" id="cantScanModal" tabindex="-1" aria-labelledby="cantScanModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 380px; width: 90%; margin: 1.5rem auto !important;">
+        <div class="modal-content border-0 shadow-lg text-white"
+             style="background: rgba(14, 5, 26, 0.94); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.18) !important; border-radius: 24px; padding: 1.75rem 1.4rem;">
+            <div class="modal-body p-0">
+                <!-- Red Exclamation Circle -->
+                <div class="text-center mb-3">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                         style="width: 52px; height: 52px; border: 2.5px solid #E53E3E; color: #E53E3E;">
+                        <i class="fa-solid fa-exclamation" style="font-size: 24px; font-weight: bold;"></i>
+                    </div>
+                </div>
+
+                <!-- Header Text -->
+                <p class="text-center fw-bold text-white mb-4" style="font-size: 1.02rem; line-height: 1.45;">
+                    If your camera isn't opening, you just need to allow camera access for your browser.<br>
+                    Here is how to fix it quickly:
+                </p>
+
+                <!-- iOS Section -->
+                <div class="mb-4 text-start">
+                    <h6 class="text-white fw-bold mb-2" style="font-size: 0.95rem;">
+                        For iOS (iPhone/iPad) Users
+                    </h6>
+                    <ol class="ps-3 mb-0 small" style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; line-height: 1.65;">
+                        <li>Open your iPhone Settings.</li>
+                        <li>Scroll down and tap on your browser (e.g., Safari or Chrome).</li>
+                        <li>Toggle the Camera switch to On (Green).</li>
+                        <li>Refresh this page and try again!</li>
+                    </ol>
+                </div>
+
+                <!-- Android Section -->
+                <div class="text-start mb-3">
+                    <h6 class="text-white fw-bold mb-2" style="font-size: 0.95rem;">
+                        For Android Users
+                    </h6>
+                    <ol class="ps-3 mb-0 small" style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; line-height: 1.65;">
+                        <li>Open your phone Settings &gt; Apps (or Apps &amp; Notifications).</li>
+                        <li>Tap on your browser (e.g., Chrome).</li>
+                        <li>Tap Permissions &gt; Camera.</li>
+                        <li>Choose Allow (or "Allow only while using the app").</li>
+                        <li>Refresh this page and try again!</li>
+                    </ol>
+                </div>
+
+                <!-- Close button -->
+                <div class="text-center mt-4">
+                    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-4" data-bs-dismiss="modal">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div id="stationPage" class="station-page main-content main-background with-scroll px-0 pt-0">
-    <!-- Modal 1: Station Unlocked / Status Modal -->
-    <div class="modal fade custom-modal" id="scanCompleteModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-        <div class="modal-dialog modal-dialog-centered" style="max-width: 360px; width: 90%; margin-left: auto !important; margin-right: auto !important;">
-            <div class="modal-content rounded-4 border-0 p-4 shadow-lg text-center" style="background: #ffffff; color: #1E0B2B; margin: 0 auto !important;">
-                <div class="modal-body p-0">
-                    <div class="mb-3 d-flex justify-content-center">
-                        <div id="modalIconSuccess" class="rounded-circle d-flex align-items-center justify-content-center"
-                             style="width: 58px; height: 58px; border: 3px solid #28a745; background: rgba(40, 167, 69, 0.08);">
-                            <i class="fa-solid fa-check text-success" style="font-size: 28px;"></i>
-                        </div>
-                        <div id="modalIconError" class="rounded-circle d-none align-items-center justify-content-center"
-                             style="width: 58px; height: 58px; border: 3px solid #dc3545; background: rgba(220, 53, 69, 0.08);">
-                            <i class="fa-solid fa-xmark text-danger" style="font-size: 28px;"></i>
-                        </div>
-                    </div>
-
-                    <h4 id="modalTitle" class="fw-bold mb-2 message station_name" style="font-size: 1.25rem; color: #1E0B2B !important;">
-                        Station Unlocked!
-                    </h4>
-
-                    <p id="modalBody" class="status-text mb-4 small" style="font-size: 0.88rem; line-height: 1.55; color: #555555 !important;">
-                        Great job! You've successfully checked in and logged this location on your map. Keep exploring—more frozen treasures await!
-                    </p>
-
-                    <a href="{{ route('dashboard') }}" id="routeBtn" class="rwg-btn-gold text-decoration-none d-inline-block w-100 py-3">
-                        VIEW MY MAP
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal 2: Can't Scan QR Code / Camera Troubleshooting Guide -->
-    <div class="modal fade" id="cantScanModal" tabindex="-1" aria-labelledby="cantScanModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" style="max-width: 380px; width: 90%; margin: 1.5rem auto !important;">
-            <div class="modal-content border-0 shadow-lg text-white"
-                 style="background: rgba(14, 5, 26, 0.94); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.18) !important; border-radius: 24px; padding: 1.75rem 1.4rem;">
-                <div class="modal-body p-0">
-                    <!-- Red Exclamation Circle -->
-                    <div class="text-center mb-3">
-                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
-                             style="width: 52px; height: 52px; border: 2.5px solid #E53E3E; color: #E53E3E;">
-                            <i class="fa-solid fa-exclamation" style="font-size: 24px; font-weight: bold;"></i>
-                        </div>
-                    </div>
-
-                    <!-- Header Text -->
-                    <p class="text-center fw-bold text-white mb-4" style="font-size: 1.02rem; line-height: 1.45;">
-                        If your camera isn't opening, you just need to allow camera access for your browser.<br>
-                        Here is how to fix it quickly:
-                    </p>
-
-                    <!-- iOS Section -->
-                    <div class="mb-4 text-start">
-                        <h6 class="text-white fw-bold mb-2" style="font-size: 0.95rem;">
-                            For iOS (iPhone/iPad) Users
-                        </h6>
-                        <ol class="ps-3 mb-0 small" style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; line-height: 1.65;">
-                            <li>Open your iPhone Settings.</li>
-                            <li>Scroll down and tap on your browser (e.g., Safari or Chrome).</li>
-                            <li>Toggle the Camera switch to On (Green).</li>
-                            <li>Refresh this page and try again!</li>
-                        </ol>
-                    </div>
-
-                    <!-- Android Section -->
-                    <div class="text-start mb-3">
-                        <h6 class="text-white fw-bold mb-2" style="font-size: 0.95rem;">
-                            For Android Users
-                        </h6>
-                        <ol class="ps-3 mb-0 small" style="color: rgba(255, 255, 255, 0.9); font-size: 0.88rem; line-height: 1.65;">
-                            <li>Open your phone Settings &gt; Apps (or Apps &amp; Notifications).</li>
-                            <li>Tap on your browser (e.g., Chrome).</li>
-                            <li>Tap Permissions &gt; Camera.</li>
-                            <li>Choose Allow (or "Allow only while using the app").</li>
-                            <li>Refresh this page and try again!</li>
-                        </ol>
-                    </div>
-
-                    <!-- Close button -->
-                    <div class="text-center mt-4">
-                        <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-4" data-bs-dismiss="modal">
-                            Close
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <div id="mainContainer" class="w-100 position-relative" style="max-width: 480px; margin: 0 auto;">
         <!-- Top Bar: Back, Brand, Menu -->
@@ -356,7 +357,7 @@
                 </div>
 
                 <!-- Text below image -->
-                <p class="text-center fw-bold mt-4 mb-0" style="font-size: 1.05rem; color: #000000;">
+                <p class="text-center fw-bold mt-4 mb-0" style="font-size: 1.05rem; color: #ffffff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);">
                     Proceed to hunt the QR code.
                 </p>
             </div>

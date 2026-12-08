@@ -134,11 +134,11 @@
                 </h2>
 
                 <p class="welcome-subhead">
-                    The ultimate festive quest begins now.
+                    The ultimate festive quest begins now
                 </p>
 
                 <p class="welcome-body-text">
-                    We are thrilled to have you join us for this year's magic. A world of frosty adventure awaits, and some incredible rewards are waiting just for you!
+                    We are thrilled to have you join us on a world of frosty adventures! Finish the quest and redeem incredible rewards.
                 </p>
             </div>
         </div>

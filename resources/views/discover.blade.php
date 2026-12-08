@@ -24,28 +24,28 @@
                     
                     <div class="mb-4">
                         <h3 class="fw-bold text-white mb-2" style="font-size: 1.08rem;">
-                            Explore the Magic:
+                            Explore the Magic
                         </h3>
                         <p class="mb-0 text-white mx-auto" style="font-size: 0.88rem; line-height: 1.45; opacity: 0.92; max-width: 280px;">
-                            Follow the map and visit all 6 locations to complete your winter adventure.
+                            Follow the map and visit all 6 locations to complete your winter adventure
                         </p>
                     </div>
 
                     <div class="mb-4">
                         <h3 class="fw-bold text-white mb-2" style="font-size: 1.08rem;">
-                            Hunt for Clues:
+                            Hunt for Clues
                         </h3>
                         <p class="mb-0 text-white mx-auto" style="font-size: 0.88rem; line-height: 1.45; opacity: 0.92; max-width: 280px;">
-                            Keep an eye out for the treasure hunt QR code at each location.
+                            Keep an eye out for the treasure hunt QR code at each location
                         </p>
                     </div>
 
                     <div>
                         <h3 class="fw-bold text-white mb-2" style="font-size: 1.08rem;">
-                            Scan to unlock:
+                            Scan to unlock
                         </h3>
                         <p class="mb-0 text-white mx-auto" style="font-size: 0.88rem; line-height: 1.45; opacity: 0.92; max-width: 260px;">
-                            Scan all 6 QR codes to complete your mission.
+                            Scan all 6 QR codes to complete your mission
                         </p>
                     </div>
                 </div>

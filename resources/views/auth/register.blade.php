@@ -384,7 +384,7 @@
                     <div class="d-flex align-items-center gap-2 mb-2">
                         <input type="checkbox" id="is_grc_member" class="rwg-checkbox" x-model="isGrcMember" />
                         <label for="is_grc_member" class="text-white fw-bold small m-0 cursor-pointer" style="text-shadow: 0 1px 4px rgba(0,0,0,0.5); font-size: 0.95rem;">
-                            Are you a GRC Member ID
+                            Are you a Genting Rewards Member?
                         </label>
                     </div>
                     <div x-show="isGrcMember" x-cloak x-transition class="mt-2">
@@ -393,17 +393,17 @@
                                name="grc_id"
                                type="text"
                                inputmode="numeric"
-                               pattern="\d{8,10}"
+                               pattern="\d{4}\s?\d{4}(\s?\d{1,2})?"
                                minlength="8"
-                               maxlength="10"
+                               maxlength="12"
                                autocorrect="off"
                                autocapitalize="none"
                                spellcheck="false"
                                :disabled="!isGrcMember"
-                               @invalid="$el.setCustomValidity('GRC Member ID must be 8 to 10 digits only.')"
-                               @input="$el.value = $el.value.replace(/\D+/g, '').slice(0, 10); $el.setCustomValidity('')"
+                               @invalid="$el.setCustomValidity('Genting Reward Member ID must be 8 to 10 digits only.')"
+                               @input="$el.value = $el.value.replace(/\D+/g, '').slice(0, 10).replace(/(\d{4})(?=\d)/g, '$1 '); $el.setCustomValidity('')"
                                class="rwg-input @error('grc_id') is-invalid @enderror"
-                               placeholder="Your GRC Member ID (8-10 digits)"
+                               placeholder="Your Genting Reward Member ID (e.g. 4035 5010)"
                                value="{{ old('grc_id') }}" />
                         @error('grc_id')
                             <span class="text-danger small d-block mt-1"><strong>{{ $message }}</strong></span>

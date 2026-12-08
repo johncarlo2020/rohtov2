@@ -26,13 +26,13 @@
 
                 <ol class="ps-3 mb-0 text-white" style="font-size: 0.86rem; line-height: 1.5; list-style: decimal;">
                     <li class="mb-2">
-                        Share the Magic: Post a photo of your wonderful winter moments here in Genting on your social media (Instagram, Facebook, or TikTok).
+                        Share the Magic: Post a photo of your wonderful winter moments here at Resorts World Genting on social media (Instagram, Facebook, or TikTok)
                     </li>
                     <li class="mb-2">
                         Add the Hashtag: Make sure to include #gentingwinterwonderland2026 in your caption.
                     </li>
                     <li>
-                        Claim Your Prize: Head over to the Kimhua Atrium, show your social media post and this completion screen to our event crew, and collect your exclusive gift from Resorts World Genting!
+                        Claim Your Prize: Head over to Arena of Stars Foyer, show your post and this completion screen to our event crew to collect your prize.
                     </li>
                 </ol>
             </div>

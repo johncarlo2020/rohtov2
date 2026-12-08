@@ -11,7 +11,7 @@
                 Thank You
             </h1>
             <p class="text-white mx-auto mb-0" style="max-width: 310px; font-size: 0.95rem; line-height: 1.5; opacity: 0.95; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);">
-                for exploring the Winter Wonderland with us. Keep sharing the joy, and have a magical rest of your day! 🎄
+                Thank you for taking part in the Christmas Trail Challenge. Keep sharing the joy, and have a magical day at Resorts World Genting.
             </p>
         </div>
 

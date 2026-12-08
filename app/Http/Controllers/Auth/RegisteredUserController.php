@@ -26,6 +26,10 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if ($request->filled('grc_id') && is_string($request->grc_id)) {
+            $request->merge(['grc_id' => preg_replace('/\s+/', '', $request->grc_id)]);
+        }
+
         $validated = $request->validate([
             'fname' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],

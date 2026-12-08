@@ -65,22 +65,28 @@
                     </div>
                 </div>
 
-                <!-- GRC Member ID -->
+                <!-- Genting Reward Member -->
+                @php
+                    $rawGrc = (string) old('grc_id', $user->grc_id ?? '');
+                    $displayGrc = preg_match('/^[\d\s]+$/', $rawGrc)
+                        ? trim(chunk_split(preg_replace('/\D+/', '', $rawGrc), 4, ' '))
+                        : $rawGrc;
+                @endphp
                 <div class="mb-4">
-                    <label for="grc_id" class="rwg-label">GRC Member ID</label>
+                    <label for="grc_id" class="rwg-label">Genting Reward Member</label>
                     <input type="text"
                            id="grc_id"
                            name="grc_id"
                            inputmode="numeric"
                            minlength="8"
-                           maxlength="10"
-                           pattern="\d{8,10}"
+                           maxlength="12"
+                           pattern="\d{4}\s?\d{4}(\s?\d{1,2})?"
                            autocorrect="off"
                            autocapitalize="none"
                            spellcheck="false"
-                           oninput="this.value = this.value.replace(/\D+/g, '').slice(0, 10)"
-                           value="{{ old('grc_id', $user->grc_id) }}"
-                           placeholder="{{ empty($user->grc_id) ? 'Enter 8-10 digit GRC Member ID (optional)' : '' }}"
+                           oninput="this.value = this.value.replace(/\D+/g, '').slice(0, 10).replace(/(\d{4})(?=\d)/g, '$1 ')"
+                           value="{{ $displayGrc }}"
+                           placeholder="{{ empty($user->grc_id) ? 'Enter 8-10 digit Genting Reward Member ID (optional)' : '' }}"
                            :readonly="!isEditing || hasExistingGrcId"
                            :class="(isEditing && !hasExistingGrcId) ? 'rwg-input-editable' : 'rwg-input-readonly'"
                            {{ !empty($user->grc_id) ? 'disabled tabindex=-1' : '' }}>

@@ -65,9 +65,9 @@ class WinterWonderlandTreasureHuntTest extends TestCase
         $response = $this->get('/discover');
         $response->assertStatus(200);
         $response->assertSee('YOUR MISSION:');
-        $response->assertSee('Explore the Magic:');
-        $response->assertSee('Hunt for Clues:');
-        $response->assertSee('Scan to unlock:');
+        $response->assertSee('Explore the Magic');
+        $response->assertSee('Hunt for Clues');
+        $response->assertSee('Scan to unlock');
         $response->assertSee('START THE HUNT');
 
         $aliasResponse = $this->get('/instructions');
@@ -354,11 +354,39 @@ class WinterWonderlandTreasureHuntTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('MY PROFILE');
         $response->assertSee('Full Name');
+        $response->assertSee('Genting Reward Member');
         $response->assertSee('John Wick');
         $response->assertSee('johnwick@rwgenting.test');
         $response->assertSee('17/08/1987');
         $response->assertSee('4035 5010 0000 0008');
         $response->assertSee('EDIT PROFILE');
+    }
+
+    public function test_profile_formats_8_digit_member_id_and_accepts_spaced_input(): void
+    {
+        $user = User::create([
+            'fname' => 'Formatted Member',
+            'email' => 'formattedmember@rwgenting.test',
+            'dob' => '1991-05-05',
+            'grc_id' => null,
+            'password' => bcrypt('password'),
+        ]);
+        $user->assignRole('client');
+
+        $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'fname' => 'Formatted Member',
+                'grc_id' => '4035 5010',
+            ])
+            ->assertRedirect(route('profile.edit'));
+
+        $this->assertSame('40355010', $user->fresh()->grc_id);
+
+        $this->actingAs($user)
+            ->get(route('profile.edit'))
+            ->assertStatus(200)
+            ->assertSee('Genting Reward Member')
+            ->assertSee('4035 5010');
     }
 
     public function test_full_name_is_editable_and_updates_successfully(): void
@@ -596,7 +624,7 @@ class WinterWonderlandTreasureHuntTest extends TestCase
         $dashResponse->assertStatus(200);
         $dashResponse->assertSee('giftLockedModal');
         $dashResponse->assertSee('Gift Redemption Locked');
-        $dashResponse->assertSee('Complete all 6 stations to unlock Gift Redemption!');
+        $dashResponse->assertSee('Complete all 6 stations to unlock your gift!');
     }
 
     public function test_admin_dashboard_and_users_table_reflect_gift_redemption(): void

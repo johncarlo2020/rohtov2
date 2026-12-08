@@ -8,6 +8,13 @@ use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('grc_id') && is_string($this->grc_id)) {
+            $this->merge(['grc_id' => preg_replace('/\s+/', '', $this->grc_id)]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

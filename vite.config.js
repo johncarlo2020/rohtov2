@@ -3,6 +3,14 @@ import laravel from "laravel-vite-plugin";
 import { visualizer } from "rollup-plugin-visualizer";
 
 export default defineConfig({
+    css: {
+        preprocessorOptions: {
+            scss: {
+                quietDeps: true,
+                silenceDeprecations: ['legacy-js-api', 'import', 'global-builtin', 'color-functions', 'if-function'],
+            },
+        },
+    },
     plugins: [
         laravel({
             input: ["resources/sass/app.scss", "resources/sass/dashboard.scss", "resources/js/app.js",'resources/js/argon-dashboard.js', 'resources/js/station.js', 'resources/sass/admin.scss' ,'resources/js/admin.js'],

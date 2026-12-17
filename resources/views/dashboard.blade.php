@@ -386,42 +386,42 @@
             <!-- ============================================== -->
             <!-- STATION 6: SKYAVENUE                           -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 6) }}" class="rwg-checkpoint-node" style="top: 28.5%; left: 7.0%; width: 38.0%;" title="SkyAvenue (Near Level 1, Swensen's)">
+            <a href="{{ route('station', 6) }}" class="rwg-checkpoint-node" style="top: 32%; left: 7.0%; width: 38.0%;" title="SkyAvenue (Near Level 1, Swensen's)">
                 <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 6' . ($s6Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="SkyAvenue" decoding="async">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 5: PAVILION HALL                       -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 5) }}" class="rwg-checkpoint-node" style="top: 28.5%; left: 55.0%; width: 38.0%;" title="Pavilion Hall (Near Skytropolis Indoor Theme Park)">
+            <a href="{{ route('station', 5) }}" class="rwg-checkpoint-node" style="top: 32%; left: 55.0%; width: 38.0%;" title="Pavilion Hall (Near Skytropolis Indoor Theme Park)">
                 <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 5' . ($s5Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Pavilion Hall" decoding="async">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 4: KIMHUA ATRIUM                       -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 4) }}" class="rwg-checkpoint-node" style="top: 46.5%; left: 7.0%; width: 38.0%;" title="Kimhua Atrium">
+            <a href="{{ route('station', 4) }}" class="rwg-checkpoint-node" style="top: 49%; left: 7.0%; width: 38.0%;" title="Kimhua Atrium">
                 <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 4' . ($s4Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Kimhua Atrium" decoding="async">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 3: GENTING SKYWORLDS THEME PARK        -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 3) }}" class="rwg-checkpoint-node" style="top: 46.5%; left: 55.0%; width: 38.0%;" title="Genting SkyWorlds Theme Park (Studio Plaza)">
+            <a href="{{ route('station', 3) }}" class="rwg-checkpoint-node" style="top: 49%; left: 55.0%; width: 38.0%;" title="Genting SkyWorlds Theme Park (Studio Plaza)">
                 <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 3' . ($s3Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Genting SkyWorlds" decoding="async">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 2: ARENA OF STARS                      -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 2) }}" class="rwg-checkpoint-node" style="top: 64.5%; left: 7.0%; width: 38.0%;" title="Arena of Stars">
+            <a href="{{ route('station', 2) }}" class="rwg-checkpoint-node" style="top: 66%; left: 7.0%; width: 38.0%;" title="Arena of Stars">
                 <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 2' . ($s2Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Arena of Stars" decoding="async">
             </a>
 
             <!-- ============================================== -->
             <!-- STATION 1: GATEWAY ENTRANCE                    -->
             <!-- ============================================== -->
-            <a href="{{ route('station', 1) }}" class="rwg-checkpoint-node" style="top: 64.5%; left: 55.0%; width: 38.0%;" title="Genting SkyWorlds Theme Park (Gateway Entrance)">
+            <a href="{{ route('station', 1) }}" class="rwg-checkpoint-node" style="top: 66%; left: 55.0%; width: 38.0%;" title="Genting SkyWorlds Theme Park (Gateway Entrance)">
                 <img src="{{ asset('images/rwg/RWG_Checkpoint-Station 1' . ($s1Done ? '_complete' : '') . '_2x.webp') }}" class="rwg-checkpoint-img" alt="Madison Square" decoding="async">
             </a>
 
